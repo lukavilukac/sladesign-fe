@@ -1,28 +1,17 @@
 import {LangContent} from "@/app/Lang/LangContent";
 import {Locale} from "@/app/interfaces/locale";
 
-interface response {
-    data: []
-}
-
 export const getFooterNavigationData = (locale: Locale) => {
     return LangContent[locale].footerNavigation;
 }
 
-export const buildMainNavigationObject = (locale: Locale, response: response) => {
-    const getHrefPrefix = () => {
-        if (locale === 'en') {
-            return /categories/;
-        }
-        return '/kategorije/';
-    }
+export const buildMainNavigationObject = (locale: Locale, categories: any[]) => {
+    const { mainNavigation } = LangContent[locale];
 
-    LangContent[locale].mainNavigation.categories[0].featured = response.data.map((category: any) => ({
-        ...category,
-        href: getHrefPrefix() + category.slug
-    })) as any;
-
-    return LangContent[locale].mainNavigation;
+    return {
+        ...mainNavigation,
+        categories: [{ ...mainNavigation.categories[0], featured: categories }]
+    };
 }
 
 export const getWelcomeMessage = (locale: Locale) => {

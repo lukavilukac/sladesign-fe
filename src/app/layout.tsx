@@ -15,6 +15,9 @@ export const metadata = {
     }
 }
 
+// Pages built ahead of time refresh once a minute, so catalog changes in the admin need no new deployment.
+export const revalidate = 60;
+
 export default function RootLayout({
   children,
 }: {

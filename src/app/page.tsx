@@ -23,7 +23,7 @@ export default async function Page() {
                     {/* Hero section */}
                     <Landing locale={locale} />
 
-                    <ShopByCategory categories={data.categories} categoryHref={data.categoryHref} locale={locale} />
+                    <ShopByCategory categories={data.categories} locale={locale} />
 
                     <Stimilation locale={locale} />
 

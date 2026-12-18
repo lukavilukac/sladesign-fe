@@ -1,7 +1,7 @@
 import { assetUrl } from '@/app/helpers/assetUrl';
 import {shopByCategoryString} from "@/app/Lang/LangHelper";
 
-const ShopByCategory = async ({categories, categoryHref, locale}) => {
+const ShopByCategory = async ({categories, locale}) => {
     const mobileColumns = ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'][Math.min(Math.max(categories.length, 1), 4) - 1];
 
         return (
@@ -18,7 +18,7 @@ const ShopByCategory = async ({categories, categoryHref, locale}) => {
                                     {categories.length > 0 && categories.map((category) => (
                                         <a
                                             key={category.name}
-                                            href={'/' + categoryHref + '/' + category.slug}
+                                            href={category.href}
                                             className="relative flex h-32 min-w-0 w-full flex-col overflow-hidden rounded-lg px-1 py-2 hover:opacity-75 sm:h-48 sm:p-3 lg:h-80 lg:w-56 lg:p-6 xl:w-auto"
                                         >
                     <span aria-hidden="true" className="absolute inset-0">
