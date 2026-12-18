@@ -2,6 +2,7 @@ import CartProvider from "@/app/context/CartContext";
 import type { ReactNode } from 'react';
 import {ToastContainer} from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
+import {fontVariables} from "@/app/fonts";
 
 export const metadata = {
    title: {
@@ -20,7 +21,7 @@ export default function RootLayout({
   children: ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={fontVariables}>
       <body>
       <ToastContainer />
         <CartProvider>
