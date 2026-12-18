@@ -1,194 +1,81 @@
 'use client'
-import { formatPrice } from '@/app/helpers/formatPrice';
-import { assetUrl } from '@/app/helpers/assetUrl';
 
-import {Fragment, useState} from 'react';
-import { XMarkIcon } from '@heroicons/react/24/outline';
-import { FunnelIcon } from '@heroicons/react/20/solid';
-import {Dialog, Menu, Transition} from "@headlessui/react";
-import {useParams} from "next/navigation";
+import { useState } from 'react';
+import { useParams } from 'next/navigation';
+import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
+import { CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import Breadcrumbs from '@/app/components/Breadcrumbs';
+import Button from '@/app/components/Button';
+import ProductGrid from '@/app/components/ProductGrid';
+import { getProductCount, getTexts } from '@/app/Lang/LangHelper';
 
-const Categories = ({categories, products}) => {
+const CategoryList = ({ categories }) => (
+    <ul role="list" className="flex flex-col gap-1">
+        {categories.map(category => (
+            <li key={category.id}>
+                <a
+                    href={category.href}
+                    aria-current={category.isActive ? 'page' : undefined}
+                    className={`flex min-h-11 items-center justify-between gap-2 px-3.5 py-2 leading-snug hover:bg-blush ${category.isActive ? 'bg-blush font-semibold' : 'font-medium'}`}
+                >
+                    <span className="min-w-0 break-words">{category.name}</span>
+                    {category.isActive && <CheckIcon className="h-4 w-4 flex-none stroke-2" aria-hidden="true" />}
+                </a>
+            </li>
+        ))}
+    </ul>
+);
 
+const Categories = ({ categories, products, productHref, locale }) => {
     const params = useParams();
-    const categoryName = categories.find((category) => category.isActive)?.name ?? params.slug;
+    const texts = getTexts(locale);
+    const category = categories.find(item => item.isActive);
+    const name = category?.name ?? params.slug;
+    const [listOpen, setListOpen] = useState(false);
 
-    const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-
-
-    return <div className="bg-white">
-        <div>
-            {/* Mobile filter dialog */}
-            <Transition.Root show={mobileFiltersOpen} as={Fragment}>
-                <Dialog as="div" className="relative z-40 lg:hidden" onClose={setMobileFiltersOpen}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="transition-opacity ease-linear duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="transition-opacity ease-linear duration-300"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
-                        <div className="fixed inset-0 bg-black bg-opacity-25" />
-                    </Transition.Child>
-
-                    <div className="fixed inset-0 z-40 flex">
-                        <Transition.Child
-                            as={Fragment}
-                            enter="transition ease-in-out duration-300 transform"
-                            enterFrom="translate-x-full"
-                            enterTo="translate-x-0"
-                            leave="transition ease-in-out duration-300 transform"
-                            leaveFrom="translate-x-0"
-                            leaveTo="translate-x-full"
-                        >
-                            <Dialog.Panel className="relative ml-auto flex h-full w-full max-w-xs flex-col overflow-y-auto bg-white py-4 pb-12 shadow-xl">
-                                <div className="flex items-center justify-between px-4">
-                                    <h2 className="text-lg font-medium text-gray-600">Kategorije</h2>
-                                    <button
-                                        type="button"
-                                        className="-mr-2 flex h-10 w-10 items-center justify-center rounded-md bg-white p-2 text-gray-400"
-                                        onClick={() => setMobileFiltersOpen(false)}
-                                    >
-                                        <span className="sr-only">Close menu</span>
-                                        <XMarkIcon className="h-6 w-6" aria-hidden="true" />
-                                    </button>
-                                </div>
-
-                                {/* Filters */}
-                                <form className="mt-4 border-t border-gray-200">
-                                    <h3 className="sr-only">Categories</h3>
-                                    <ul role="list" className="px-2 py-3 font-medium">
-                                        {categories.map((category) => (
-                                            <li className="flex items-center" key={category.name}>
-                                                <div className="h-8 w-8 flex-shrink-0">
-                                                    {<img className="h-8 w-8 rounded-full" src={assetUrl(category.category_image.thumbnail_path)} alt="" />}
-                                                </div>
-
-                                                <a
-                                                    href={category.href}
-                                                    className={`block px-2 py-3 ${category.isActive ? 'text-gray-400' : 'text-gray-600'}`}
-                                                >{category.name}</a>
-                                            </li>
-                                        ))}
-                                    </ul>
-
-                                </form>
-                            </Dialog.Panel>
-                        </Transition.Child>
-                    </div>
-                </Dialog>
-            </Transition.Root>
-
-            <main className="mx-auto max-w-7xl px-2 sm:px-6 lg:px-4">
-
-                <div className="flex items-baseline justify-between border-b border-gray-200 pb-6 pt-24">
-                    <div className={'lg:w-full lg:grid lg:justify-items-center sm:pr-2'}>
-                        <h3 className={'text-center'}>{categoryName}</h3>
-                    </div>
-
-                    <div className="flex items-center">
-                        <Menu as="div" className="relative inline-block text-left">
-
-                            <Transition
-                                as={Fragment}
-                                enter="transition ease-out duration-100"
-                                enterFrom="transform opacity-0 scale-95"
-                                enterTo="transform opacity-100 scale-100"
-                                leave="transition ease-in duration-75"
-                                leaveFrom="transform opacity-100 scale-100"
-                                leaveTo="transform opacity-0 scale-95"
-                            >
-
-                            </Transition>
-                        </Menu>
-
-                        <button
-                            type="button"
-                            className="-m-2 ml-4 p-2 text-gray-400 hover:text-gray-500 sm:ml-6 lg:hidden flex items-center"
-                            onClick={() => setMobileFiltersOpen(true)}
-                        >
-
-                            <FunnelIcon className="h-5 w-5" aria-hidden="true" /> <span> &nbsp; Kategorije</span>
-                        </button>
-                    </div>
+    return (
+        <main className="mx-auto flex max-w-site flex-col gap-5 px-4 pb-12 pt-5 lg:gap-7 lg:px-6 lg:pb-18 lg:pt-7">
+            <div className="flex flex-col gap-1.5 lg:gap-2.5">
+                <Breadcrumbs locale={locale} current={name} />
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                    <h1 className="min-w-0 break-words font-display text-title-sm font-medium lg:text-title">{name}</h1>
+                    <p className="hidden text-muted lg:block">{getProductCount(locale, products.length)}</p>
                 </div>
+                {category?.description && <p className="max-w-2xl whitespace-pre-line leading-normal text-muted">{category.description}</p>}
+            </div>
 
-                <section aria-labelledby="products-heading" className="pb-24 pt-6">
-                    <h2 id="products-heading" className="sr-only">
-                        Products
-                    </h2>
+            <div className="flex items-center justify-between gap-3 lg:hidden">
+                <p className="text-small text-muted">{getProductCount(locale, products.length)}</p>
+                <Button variant="secondary" onClick={() => setListOpen(true)}>{texts.categoriesTitle}</Button>
+            </div>
 
-                    <div className="grid grid-cols-1 gap-x-8 gap-y-10 lg:grid-cols-4">
-                        {/* Filters */}
-                        <form className="hidden lg:block">
-                            <h3 className="sr-only">Categories</h3>
-                            <ul role="list" className="space-y-4 border-b border-gray-200 pb-6 text-sm font-medium">
-                                {categories.map((category) => (
-                                    <li className="flex items-center" key={category.name}>
-                                        <div className="h-8 w-8 flex-shrink-0">
-                                            {<img className="h-8 w-8 rounded-full" src={assetUrl(category.category_image.thumbnail_path)} alt="" />}
-                                        </div>
-
-                                        <a
-                                            href={category.href}
-                                            className={`block px-2 py-3 ${category.isActive ? 'text-gray-400' : 'text-gray-600'}`}
-                                        >{category.name}</a>
-                                    </li>
-                                ))}
-                            </ul>
-
-                        </form>
-
-                        {/* Product grid */}
-                        <div className="lg:col-span-3">
-
-                            <div className="bg-white">
-                                <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 lg:max-w-7xl lg:px-8">
-                                    <h2 className="sr-only">Products</h2>
-
-                                    <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3 lg:gap-x-8">
-                                        {products.map((product) => (
-                                            <div
-                                                key={product.id}
-                                                className="group relative flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white"
-                                            >
-                                                <div className="bg-gray-200 max-w-full group-hover:opacity-75">
-                                                    <img
-                                                        src={assetUrl(product.product_image.path)}
-                                                        alt={product.product_image.alt}
-                                                        className="h-full w-full object-cover object-center sm:h-full sm:w-full"
-                                                    />
-                                                </div>
-                                                <div className="flex flex-1 flex-col space-y-2 p-4">
-                                                    <h3 className="text-sm font-medium text-gray-900">
-                                                        <a href={product.href}>
-                                                            <span aria-hidden="true" className="absolute inset-0" />
-                                                            {product.name}
-                                                        </a>
-                                                    </h3>
-                                                    <p className="text-sm text-gray-500">
-                                                        {product.description?.length > 120
-                                                            ? `${product.description.slice(0, 117).trimEnd()}...`
-                                                            : product.description}
-                                                    </p>
-                                                    <div className="flex flex-1 flex-col justify-end">
-                                                        {/*<p className="text-sm italic text-gray-500">{product.options}</p>*/}
-                                                        <p className="text-base font-medium text-gray-900">{formatPrice(product.price)}</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
+            <Dialog open={listOpen} onClose={setListOpen} className="relative z-50 lg:hidden">
+                <DialogBackdrop transition className="fixed inset-0 bg-ink/60 transition-opacity duration-200 data-[closed]:opacity-0" />
+                <div className="fixed inset-0 flex justify-end">
+                    <DialogPanel transition className="flex h-full w-full max-w-xs flex-col bg-white transition duration-200 data-[closed]:translate-x-full">
+                        <div className="flex items-center justify-between gap-4 border-b border-line py-2.5 pl-4 pr-2">
+                            <DialogTitle className="font-display text-heading-sm font-medium">{texts.categoriesTitle}</DialogTitle>
+                            <button type="button" aria-label={texts.closeCategories} onClick={() => setListOpen(false)} className="flex h-11 w-11 items-center justify-center hover:bg-blush">
+                                <XMarkIcon className="h-6 w-6" aria-hidden="true" />
+                            </button>
                         </div>
-                    </div>
-                </section>
-            </main>
-        </div>
-    </div>
-}
+                        <nav aria-label={texts.categoriesTitle} className="min-h-0 flex-auto overflow-y-auto p-2">
+                            <CategoryList categories={categories} />
+                        </nav>
+                    </DialogPanel>
+                </div>
+            </Dialog>
+
+            <div className="lg:flex lg:items-start lg:gap-10">
+                <nav aria-label={texts.categoriesTitle} className="hidden w-55 flex-none lg:sticky lg:top-4 lg:block lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+                    <CategoryList categories={categories} />
+                </nav>
+                {products.length > 0
+                    ? <ProductGrid products={products} productHref={productHref} locale={locale} headingLevel="h2" className="flex-auto lg:grid-cols-3 lg:gap-y-11" />
+                    : <p className="text-muted">{texts.emptyCategory}</p>}
+            </div>
+        </main>
+    );
+};
 
 export default Categories;

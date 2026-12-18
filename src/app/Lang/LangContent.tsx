@@ -154,6 +154,11 @@ export const LangContent = {
             },
         ],
         categoriesAnchor: 'kategorije',
+        homeName: 'Početna',
+        breadcrumbs: 'Putanja',
+        categoriesTitle: 'Kategorije',
+        closeCategories: 'Zatvori kategorije',
+        emptyCategory: 'U ovoj kategoriji trenutno nema proizvoda.',
         aboutPage: {
             imgText1: 'Kreacija sa dušom biohemičara.',
             imgText2: 'Moda sa srcem, za život sa stilom...',
@@ -317,6 +322,11 @@ export const LangContent = {
             },
         ],
         categoriesAnchor: 'categories',
+        homeName: 'Home',
+        breadcrumbs: 'Breadcrumbs',
+        categoriesTitle: 'Categories',
+        closeCategories: 'Close categories',
+        emptyCategory: 'There are no products in this category at the moment.',
         aboutPage: {
             imgText1: 'Creation with the soul of a biochemist.',
             imgText2: 'Fashion with heart, for a life with style...',

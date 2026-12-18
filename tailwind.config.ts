@@ -41,7 +41,7 @@ const config: Config = {
       textDecorationThickness: { 1.5: '1.5px' },
       textUnderlineOffset: { 6: '6px' },
       maxWidth: { site: '79rem' },
-      spacing: { 13: '3.25rem' },
+      spacing: { 13: '3.25rem', 18: '4.5rem', 55: '13.75rem' },
     },
   },
   plugins: [

@@ -199,3 +199,17 @@ export const getAbout = (locale: Locale) => {
 export const getCategoriesAnchor = (locale: Locale) => {
     return LangContent[locale].categoriesAnchor;
 }
+
+export const getTexts = (locale: Locale) => {
+    return LangContent[locale];
+}
+
+export const getHomeLink = (locale: Locale) => {
+    return locale === 'en' ? '/home' : '/';
+}
+
+export const getProductCount = (locale: Locale, count: number) => {
+    if (locale === 'en') return `${count} ${count === 1 ? 'product' : 'products'}`;
+
+    return `${count} ${count % 10 === 1 && count % 100 !== 11 ? 'proizvod' : 'proizvoda'}`;
+}

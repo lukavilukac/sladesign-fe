@@ -72,12 +72,7 @@ export async function getDataForCategoriesPage(params: any, locale: Locale) {
 
     const productsRes = await getOr404('products/get-by-category-slug/' + params.slug, locale);
 
-    const products = productsRes.data.map((product: any) => ({
-        ...product,
-        href: '/' + productHref + '/' + product.slug
-    }));
-
-    return {categories, products};
+    return {categories, products: productsRes.data, productHref};
 }
 
 export async function getDataForProductPage(params: any, locale: Locale) {

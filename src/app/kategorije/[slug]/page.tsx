@@ -13,6 +13,8 @@ const page = async ({ params }: { params: Promise<{ slug: string }> }) => {
             <Categories
                 categories={data.categories}
                 products={data.products}
+                productHref={data.productHref}
+                locale={locale}
             />
         </RootLayoutSrb>
     )
