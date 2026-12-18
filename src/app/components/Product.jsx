@@ -1,173 +1,81 @@
 'use client'
+
+import { useContext, useState } from 'react';
+import { ArrowUturnLeftIcon, BanknotesIcon, TruckIcon } from '@heroicons/react/24/outline';
+import Breadcrumbs from '@/app/components/Breadcrumbs';
+import Button from '@/app/components/Button';
+import Modifiers from '@/app/components/Modifiers';
+import ProductGallery from '@/app/components/ProductGallery';
+import { CartContext } from '@/app/context/CartContext';
+import { toCartProduct, withModifier } from '@/app/helpers/cartProduct';
 import { formatPrice } from '@/app/helpers/formatPrice';
-import { assetUrl } from '@/app/helpers/assetUrl';
-
-import { Tab } from "@headlessui/react";
-import React, { useContext, useState } from "react";
-import { getAddProductSuccess, getAddToCartString, getGoToCheckoutPageButton } from "@/app/Lang/LangHelper";
-import { CartContext } from "@/app/context/CartContext";
-import { toast } from "react-toastify";
-import Modifiers from "@/app/components/Modifiers";
-
-function classNames(...classes) {
-    return classes.filter(Boolean).join(' ');
-}
+import { useAdded } from '@/app/helpers/useAdded';
+import { getAddToCartString, getReturnTerms, getTexts } from '@/app/Lang/LangHelper';
 
 const Product = ({ product, locale }) => {
-    const state = useContext(CartContext);
-    const [updatedProduct, setUpdatedProduct] = useState(() => initializeProduct(product));
+    const { add, openCart } = useContext(CartContext);
+    const texts = getTexts(locale);
+    const [selection, setSelection] = useState(() => toCartProduct(product));
+    const [added, showAdded] = useAdded();
+    const [canOpenCart, setCanOpenCart] = useState(false);
 
-    function initializeProduct(product) {
-        const basePrice = Number(product.basePrice ?? product.price ?? 0);
-        const modifierGroups = product.modifier_groups.map(group => ({
-            ...group,
-            modifiers: [...group.modifiers].sort(
-                (a, b) => Number(a.price || 0) - Number(b.price || 0)
-            )
-        }));
-        const defaultModifiers = Object.fromEntries(
-            modifierGroups.map(group => [group.id, group.modifiers[0]])
-        );
-
-        // Calculate total price based on modifiers
-        const totalPrice = Object.values(defaultModifiers)
-            .reduce((sum, mod) => sum + Number(mod?.price || 0), basePrice);
-
-        return {
-            ...product,
-            modifier_groups: modifierGroups,
-            modifiers: defaultModifiers,
-            price: basePrice,   // Keep the base price
-            totalPrice: totalPrice // Add totalPrice
-        };
-    }
-
-    const handleModifierChange = (modifierGroupId, modifier) => {
-        setUpdatedProduct((prevProduct) => {
-            if (!prevProduct) return prevProduct; // Safety check
-
-            const basePrice = Number(prevProduct.basePrice ?? prevProduct.price ?? 0);
-
-            // Update selected modifiers
-            const updatedModifiers = {
-                ...prevProduct.modifiers,
-                [modifierGroupId]: modifier
-            };
-
-            // Recalculate total price after modifier change
-            const totalPrice = basePrice + Object.values(updatedModifiers)
-                .reduce((sum, mod) => sum + Number(mod?.price || 0), 0);
-
-            return {
-                ...prevProduct,
-                modifiers: updatedModifiers,
-                price: basePrice,  // Keep original price
-                totalPrice: totalPrice // Update totalPrice
-            };
-        });
+    const addToCart = () => {
+        add(selection);
+        showAdded();
+        setCanOpenCart(true);
     };
 
-    const add = () => {
-        toast.success(getAddProductSuccess(locale) + updatedProduct.name);
-        state.add(updatedProduct);
-    };
-
-    const proceedToCheckout = () => {
-        window.location.href = locale === 'sr' ? '/porudzbina' : '/checkout';
-    };
+    const facts = [
+        { icon: TruckIcon, text: texts.productFacts.delivery },
+        { icon: BanknotesIcon, text: texts.productFacts.payment },
+        { icon: ArrowUturnLeftIcon, text: getReturnTerms(locale) }
+    ];
 
     return (
-        <div className="bg-white">
-            <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 lg:max-w-7xl lg:px-8">
-                <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
-                    <Tab.Group as="div" className="flex flex-col-reverse">
-                        <div className="mx-auto mt-6 w-full max-w-2xl block lg:max-w-none">
-                            <Tab.List className="grid grid-cols-4 gap-6">
-                                {updatedProduct.product_images.map((image) => (
-                                    <Tab
-                                        key={image.id}
-                                        className="relative flex h-24 cursor-pointer items-center justify-center rounded-md bg-white text-sm font-medium uppercase text-gray-600 hover:bg-gray-50 focus:outline-none focus:ring focus:ring-opacity-50 focus:ring-offset-4"
-                                    >
-                                        {({ selected }) => (
-                                            <>
-                                                <span className="sr-only">{image.name}</span>
-                                                <span className="absolute inset-0 overflow-hidden rounded-md">
-                                                    <img src={assetUrl(image.path)} alt={image.alt} className="h-full w-full object-cover object-center" />
-                                                </span>
-                                                <span
-                                                    className={classNames(
-                                                        selected ? 'ring-indigo-500' : 'ring-transparent',
-                                                        'pointer-events-none absolute inset-0 rounded-md ring-2 ring-offset-2'
-                                                    )}
-                                                    aria-hidden="true"
-                                                />
-                                            </>
-                                        )}
-                                    </Tab>
-                                ))}
-                            </Tab.List>
-                        </div>
+        <main className="mx-auto flex max-w-site flex-col gap-6 pb-10 lg:px-6 lg:pb-18 lg:pt-7">
+            <Breadcrumbs locale={locale} current={product.name} className="hidden lg:block" />
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,10fr)_minmax(0,9fr)] lg:gap-14">
+                <ProductGallery product={product} locale={locale} />
 
-                        <Tab.Panels className="aspect-h-1 aspect-w-1 w-full">
-                            {updatedProduct.product_images.map((image) => (
-                                <Tab.Panel key={image.id}>
-                                    <img
-                                        src={assetUrl(image.path)}
-                                        alt={image.alt}
-                                        className="h-full w-full object-cover object-center sm:rounded-lg"
-                                    />
-                                </Tab.Panel>
-                            ))}
-                        </Tab.Panels>
-                    </Tab.Group>
-
-                    <div className="mt-10 px-4 sm:mt-16 sm:px-0 lg:mt-0 h-full flex flex-col">
-                        <h1 className="text-3xl font-bold tracking-tight text-gray-600">{updatedProduct.name}</h1>
-
-                        <div className="mt-3">
-                            <h2 className="sr-only">Product information</h2>
-                            <p className="text-3xl tracking-tight text-gray-600">{formatPrice(updatedProduct.totalPrice)}</p>
-                        </div>
-
-                        <div className="mt-6">
-                            <h3 className="sr-only">Description</h3>
-                            <div className="space-y-6 text-base text-gray-500">
-                                {updatedProduct.description}
-                            </div>
-                        </div>
-
-                        {updatedProduct.modifier_groups.length > 0 && (
-                            updatedProduct.modifier_groups.map(modifierGroup => (
-                                <div key={modifierGroup.id} className={'mt-8 mb-7'}>
-                                    <Modifiers modifierGroup={modifierGroup} onModifierChange={handleModifierChange} />
-                                </div>
-                            ))
-                        )}
-
-                        <div className="mt-auto flex flex-wrap space-x-4">
-                            <button
-                                onClick={add}
-                                type="submit"
-                                className="flex max-w-xs flex-1 items-center justify-center rounded-md border border-transparent bg-rose-400 px-8 py-3 text-base font-medium text-white hover:bg-rose-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-50 sm:w-full"
-                            >
-                                {getAddToCartString(locale)}
-                            </button>
-
-                            {state.cart?.order_lines.length > 0 &&
-                                <button
-                                    onClick={proceedToCheckout}
-                                    type="submit"
-                                    className="flex max-w-xs flex-1 items-center justify-center rounded-md border border-transparent bg-gray-500 px-8 py-3 text-base font-medium text-white hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-50 sm:w-full ml-4"
-                                >
-                                    {getGoToCheckoutPageButton(locale)}
-                                </button>
-                            }
-                        </div>
+                <div className="flex min-w-0 flex-col gap-4.5 px-4 lg:gap-6 lg:px-0">
+                    <div className="flex flex-col gap-1.5 lg:gap-2.5">
+                        <h1 className="break-words font-display text-product-sm font-medium lg:text-product">{product.name}</h1>
+                        <p aria-live="polite" className="text-xl font-medium lg:text-2xl">{formatPrice(selection.totalPrice)}</p>
                     </div>
+
+                    <Modifiers
+                        product={selection}
+                        onModifierChange={(groupId, modifier) => setSelection(current => withModifier(current, groupId, modifier))}
+                    />
+
+                    {/* On a small phone the buttons stay at the bottom of the screen until their place scrolls into view */}
+                    <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2.5 bg-white px-4 py-2 lg:static lg:mx-0 lg:p-0">
+                        <Button size="lg" done={added} onClick={addToCart} className="w-full">
+                            {added ? texts.addedToCart : getAddToCartString(locale)}
+                        </Button>
+                        <span role="status" className="sr-only">{added ? `${texts.addedToCart}: ${product.name}` : ''}</span>
+                        {canOpenCart && <Button variant="secondary" size="lg" onClick={openCart} className="w-full">{texts.goToCart}</Button>}
+                    </div>
+
+                    <ul role="list" className="flex flex-col gap-3 border-t border-line pt-5 text-small">
+                        {facts.map(({ icon: Icon, text }) => (
+                            <li key={text} className="flex items-start gap-3">
+                                <Icon className="h-[1.375rem] w-[1.375rem] flex-none" aria-hidden="true" />
+                                <span>{text}</span>
+                            </li>
+                        ))}
+                    </ul>
+
+                    {product.description && (
+                        <section className="flex flex-col gap-2.5 border-t border-line pt-5">
+                            <h2 className="font-display text-2xl font-medium">{texts.descriptionTitle}</h2>
+                            <p className="whitespace-pre-line break-words leading-relaxed text-muted">{product.description}</p>
+                        </section>
+                    )}
                 </div>
             </div>
-        </div>
+        </main>
     );
-}
+};
 
 export default Product;
