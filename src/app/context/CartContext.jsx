@@ -1,27 +1,48 @@
 'use client';
 
-import {createContext, useEffect, useState} from 'react';
+import {createContext, useEffect, useRef, useState} from 'react';
 import {countries} from "@/app/static/countries";
+
+export const FREE_SHIPPING_FROM = 5000;
 
 const initState = {
     cart: null,
+    isCartOpen: false,
+    openCart: () => {},
+    closeCart: () => {},
     add: (_product) => {},
     remove: (_product) => {},
-    updateQuantity: (_quantity, _productId) => {},//todo maybe not needed
+    updateQuantity: (_quantity, _productId) => {},
     destroy: () => {},
     recalculateShippingPrice: (_countryName) => {},
-    getOrderLinePrice: (_orderLine) => {}
+    getShippingPrice: (_countryName) => 0,
+    getItemCount: () => 0,
+    getOrderLinePrice: (_orderLine) => 0
 }
 
 export const CartContext = createContext(initState)
 
+const isSameLine = (a, b) => a.id === b.id && JSON.stringify(a.modifiers) === JSON.stringify(b.modifiers);
+
 const CartProvider = ({ children }) => {
 
     const [cart, setCart] = useState(initState.cart);
+    const [isCartOpen, setIsCartOpen] = useState(false);
+    // Adding from a card waits for the API, so every change starts from the latest cart, not from the one at click time.
+    const latestCart = useRef(cart);
 
     const setCartAndUpdateLS = (cart) => {
+        latestCart.current = cart;
         setCart(cart);
         localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    const setOrderLines = (orderLines) => {
+        setCartAndUpdateLS({
+            ...latestCart.current,
+            order_lines: orderLines,
+            subTotal: recalculateTotal(orderLines)
+        });
     }
 
     useEffect(() => {
@@ -33,26 +54,13 @@ const CartProvider = ({ children }) => {
     }, []);
 
     const add = (newOrderLine) => {
-        const orderLines = cart.order_lines;
+        const orderLines = latestCart.current.order_lines;
 
-        const existingOrderLine = orderLines.find(orderLine => (
-            orderLine.id === newOrderLine.id &&
-            JSON.stringify(orderLine.modifiers) === JSON.stringify(newOrderLine.modifiers)
-        ));
-
-        if (existingOrderLine) { // If a match is found, increment the quantity
-            existingOrderLine.quantity++;
-        } else {
-            // If no match is found, add a new object
-            newOrderLine.quantity = 1;
-            orderLines.push(newOrderLine);
-        }
-        const subTotal = recalculateTotal(orderLines);
-        setCartAndUpdateLS({
-            ...cart, // Copy the previous cart state
-            order_lines: orderLines,
-            subTotal: subTotal
-        });
+        setOrderLines(orderLines.some(orderLine => isSameLine(orderLine, newOrderLine))
+            ? orderLines.map(orderLine => isSameLine(orderLine, newOrderLine)
+                ? { ...orderLine, quantity: Number(orderLine.quantity) + 1 }
+                : orderLine)
+            : [...orderLines, { ...newOrderLine, quantity: 1 }]);
     }
 
     const getOrderLinePrice = (orderLine) => {
@@ -68,65 +76,35 @@ const CartProvider = ({ children }) => {
     }
 
     const remove = (product) => {
-        const orderLines = cart.order_lines.filter(orderLine => (
-            orderLine.id !== product.id
-            || JSON.stringify(orderLine.modifiers) !== JSON.stringify(product.modifiers)
-        ));
-
-        const subTotal = recalculateTotal(orderLines);
-        setCartAndUpdateLS({
-            ...cart,
-            order_lines: orderLines,
-            subTotal
-        });
-    }
-    const updateQuantity = (quantity, _product) => {
-
-        const orderLines = cart.order_lines;
-        const product = orderLines.find(product => product.id === _product.id && JSON.stringify(_product.modifiers) === JSON.stringify(product.modifiers));
-        product.quantity = quantity;
-
-        const subTotal = recalculateTotal(orderLines);
-
-        setCartAndUpdateLS({
-            ...cart,
-            order_lines: orderLines,
-            subTotal
-        });
+        setOrderLines(latestCart.current.order_lines.filter(orderLine => !isSameLine(orderLine, product)));
     }
 
-    const recalculateTotal = (orderLines) => {
-        var subTotal = 0;
-        orderLines.forEach((orderLine) => {
-            if (orderLine.modifiers) {
-                Object.values(orderLine.modifiers).forEach((modifier) => {
-                    subTotal += parseFloat(modifier.price) * orderLine.quantity;
-                });
+    const updateQuantity = (quantity, product) => {
+        setOrderLines(latestCart.current.order_lines.map(orderLine => (
+            isSameLine(orderLine, product) ? { ...orderLine, quantity } : orderLine
+        )));
+    }
 
-            }
-            subTotal += orderLine.price * orderLine.quantity;
-        });
+    const recalculateTotal = (orderLines) => orderLines.reduce((sum, orderLine) => sum + getOrderLinePrice(orderLine), 0);
 
-        return subTotal;
+    // Carts saved by the previous version may hold quantities as text.
+    const getItemCount = () => (cart?.order_lines ?? []).reduce((sum, orderLine) => sum + Number(orderLine.quantity), 0);
+
+    const getShippingPrice = (countryName = 'Serbia') => {
+        const country = countries.find(country => country.name === countryName);
+
+        return country.name === 'Serbia' && latestCart.current.subTotal >= FREE_SHIPPING_FROM ? 0 : country.shipping_price;
     }
 
     const recalculateShippingPrice = (countryName) => {
-
-
-        const country = countries.find(country => country.name === countryName);
-
-        var shippingPrice = country.shipping_price;
-
-        if (country.name === 'Serbia' && cart.subTotal >= 5000) {
-            shippingPrice = 0;
-        }
         setCartAndUpdateLS({
-            ...cart, // Copy the previous cart state
-            shipping: shippingPrice
+            ...latestCart.current,
+            shipping: getShippingPrice(countryName)
         });
     }
 
     const destroy = () => {
+        latestCart.current = initState.cart;
         setCart(initState.cart);
         localStorage.setItem('cart', '');
     }
@@ -135,11 +113,16 @@ const CartProvider = ({ children }) => {
         <CartContext.Provider
             value={{
                 cart,
+                isCartOpen,
+                openCart: () => setIsCartOpen(true),
+                closeCart: () => setIsCartOpen(false),
                 add,
                 remove,
                 updateQuantity,
                 destroy,
                 recalculateShippingPrice,
+                getShippingPrice,
+                getItemCount,
                 getOrderLinePrice
                 }}
         >
