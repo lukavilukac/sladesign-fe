@@ -163,6 +163,10 @@ export const getOrderErrorTitle = (locale: Locale) => {
 
 export const getOrderErrorDescription = (locale: Locale) => {
     return LangContent[locale].orderErrorDescription;
+}
+
+export const getOrderErrorButton = (locale: Locale) => {
+    return LangContent[locale].orderErrorButton;
 };
 
 export const getConfirmationTitle = (locale: Locale) => {

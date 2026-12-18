@@ -266,7 +266,20 @@ for (const locale of ['sr', 'en']) {
             await expect(page.getByRole('heading', { name: orderFails
                 ? (locale === 'sr' ? 'Ooops! Greška u sistemu.' : 'Oops! A system error occurred.')
                 : (locale === 'sr' ? 'Uspešna porudžbina!' : 'Successful order!') })).toBeVisible();
+            if (orderFails) {
+                await page.getByRole('button', { name: locale === 'sr' ? 'Nazad na porudžbinu' : 'Back to checkout' }).click();
+                await expect(page.getByRole('dialog')).toHaveCount(0);
+                await expect(page).toHaveURL(new RegExp(`${checkout}$`));
+                await expect(page.locator('[name="first_name"]')).toHaveValue(values.first_name);
+                expect((await cart()).order_lines).toHaveLength(1);
+                await page.unroute('**/orders/create');
+                const retry = page.waitForRequest(r => r.url().endsWith('/orders/create') && r.method() === 'POST');
+                await submit.click();
+                expect((await retry).postDataJSON()).toEqual(body);
+                await expect(page.getByRole('heading', { name: locale === 'sr' ? 'Uspešna porudžbina!' : 'Successful order!' })).toBeVisible();
+            }
             await page.getByRole('button', { name: locale === 'sr' ? 'Nazad na početnu stranu' : 'Back to home page' }).click();
+            await page.waitForURL(url => url.pathname === home);
             await expect.poll(async () => (await cart()).order_lines?.length).toBe(0);
             await page.reload();
             await expect.poll(async () => (await cart()).order_lines?.length).toBe(0);
@@ -354,3 +367,63 @@ for (const locale of ['sr', 'en']) {
         await expect(page.locator('#first_name')).toBeVisible();
     });
 }
+
+for (const locale of ['sr', 'en']) {
+    const product = locale === 'sr' ? '/proizvod/test-product' : '/product/test-product';
+    const name = locale === 'sr' ? 'Test ukras' : 'Test accessory';
+
+    test(`${locale}: language switch and footer links`, async ({ page }) => {
+        await page.goto(product);
+        await page.getByRole('button', { name: locale === 'sr' ? 'Izaberite jezik' : 'Choose language' }).click();
+        await page.getByRole('menuitem').click();
+        await expect(page).toHaveURL(locale === 'sr' ? /\/home$/ : /:\d+\/$/);
+        await expect(page.getByRole('button', { name: locale === 'sr' ? 'Choose language' : 'Izaberite jezik' })).toBeVisible();
+        const links = page.getByRole('navigation', { name: 'Footer' }).getByRole('link');
+        expect(await links.count()).toBeGreaterThan(0);
+        for (const href of await links.evaluateAll(items => items.map(item => (item as HTMLAnchorElement).href))) {
+            expect((await page.goto(href))?.status()).toBe(200);
+        }
+    });
+
+    test(`${locale}: search opens a product and reports no matches`, async ({ page }) => {
+        await page.goto(locale === 'sr' ? '/' : '/home');
+        await page.getByRole('button', { name: 'Toggle visibility' }).click();
+        await page.getByRole('combobox').fill('zzzz');
+        await expect(page.getByText('find anything with that term')).toBeVisible();
+        await page.getByRole('combobox').fill(name);
+        await page.getByRole('option', { name }).click();
+        await expect(page).toHaveURL(new RegExp(`${product}$`));
+        await expect(page.getByRole('heading', { level: 1 })).toContainText(name);
+    });
+
+    test(`${locale}: repeated product increases quantity and removing it empties the cart`, async ({ page }) => {
+        await page.goto(product);
+        const add = page.getByRole('button', { name: locale === 'sr' ? 'Dodaj u Korpu' : 'Add to Cart', exact: true });
+        await add.click();
+        await add.click();
+        const cart = () => page.evaluate(() => JSON.parse(localStorage.getItem('cart') || '{}'));
+        await expect.poll(async () => (await cart()).order_lines[0]?.quantity).toBe(2);
+        expect((await cart()).order_lines).toHaveLength(1);
+        expect((await cart()).subTotal).toBe(2200);
+        await page.getByRole('button', { name: /items in cart, view bag/ }).click();
+        await page.getByRole('dialog').getByRole('button', { name: locale === 'sr' ? 'Izbaci' : 'Remove', exact: true }).click();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await expect.poll(async () => (await cart()).subTotal).toBe(0);
+    });
+}
+
+test('an order that takes longer than the default API timeout still succeeds', async ({ page }) => {
+    await page.goto('/product/test-product');
+    await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
+    await page.goto('/checkout');
+    await page.locator('#email_address').fill('test@example.invalid');
+    await page.locator('form button[type="submit"]').click();
+    const values = { phone_number: '123456789', first_name: 'Test', last_name: 'Customer', address: 'Synthetic street 1', city: 'Test City', postal_code: '11000' };
+    for (const [name, value] of Object.entries(values)) await page.locator(`#${name}`).fill(value);
+    await page.route('**/orders/create', async route => {
+        await new Promise(resolve => setTimeout(resolve, 11000));
+        await route.fulfill({ status: 201, json: [] });
+    });
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.getByRole('heading', { name: 'Successful order!' })).toBeVisible({ timeout: 20000 });
+});

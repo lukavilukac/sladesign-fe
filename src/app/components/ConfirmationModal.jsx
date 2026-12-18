@@ -2,7 +2,7 @@ import {Fragment, useContext} from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 import { CheckIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 import {CartContext} from "../context/CartContext";
-import {getOrderErrorTitle, getOrderErrorDescription, getConfirmationDescription, getConfirmationPageButton, getConfirmationTitle} from "../Lang/LangHelper";
+import {getOrderErrorTitle, getOrderErrorDescription, getOrderErrorButton, getConfirmationDescription, getConfirmationPageButton, getConfirmationTitle} from "../Lang/LangHelper";
 
 const ConfirmationModal = ({setOpen, open, locale, failed = false}) => {
 
@@ -10,13 +10,17 @@ const ConfirmationModal = ({setOpen, open, locale, failed = false}) => {
     const state = useContext(CartContext);
 
     const handleClose = () => {
+        if (failed) { // Keep the cart and the form so the customer can try again
+            setOpen(false);
+            return;
+        }
         state.destroy();
         setOpen(false);
         window.location.href = locale === 'sr' ? '/' : '/home';
     }
 
     return (
-        <Transition.Root show={open} as={Fragment}>
+        <Transition.Root show={open} as={Fragment} appear>
             <Dialog as="div" className="relative z-10" onClose={() => {}} >
                 <Transition.Child
                     as={Fragment}
@@ -67,7 +71,7 @@ const ConfirmationModal = ({setOpen, open, locale, failed = false}) => {
                                         className="inline-flex w-full justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                                         onClick={handleClose}
                                     >
-                                        {getConfirmationPageButton(locale)}
+                                        {failed ? getOrderErrorButton(locale) : getConfirmationPageButton(locale)}
                                     </button>
                                 </div>
                             </Dialog.Panel>

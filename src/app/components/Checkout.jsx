@@ -168,14 +168,15 @@ const Checkout = ({locale}) => {
             });
 
             try {
-                await AxiosInstance.post('orders/create', values);
+                // The API sends emails before it responds; a short timeout would report a saved order as failed
+                await AxiosInstance.post('orders/create', values, { timeout: 60000 });
                 setOrderFailed(false);
+                formik.resetForm({ values: initialFormValues });
+                formik.setErrors({});
             } catch {
                 setOrderFailed(true);
             } finally {
                 setOpenConfirmationModal(true);
-                formik.resetForm({ values: initialFormValues });
-                formik.setErrors({});
             }
         },
     });
@@ -216,7 +217,8 @@ const Checkout = ({locale}) => {
 
     return (
         <>
-            <ConfirmationModal setOpen={setOpenConfirmationModal} open={openConfirmationModal} locale={locale} failed={orderFailed}/>
+            {/* Unmounted on close: an interrupted closing animation could leave the dialog blocking the page */}
+            {openConfirmationModal && <ConfirmationModal setOpen={setOpenConfirmationModal} open locale={locale} failed={orderFailed}/>}
             <div className="bg-white">
                 <main className="relative mx-auto grid max-w-7xl grid-cols-1 gap-x-16 lg:grid-cols-2 lg:px-8 xl:gap-x-48">
                     <h1 className="sr-only">Order information</h1>
