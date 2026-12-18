@@ -196,3 +196,6 @@ export const getAbout = (locale: Locale) => {
 
 
 
+export const getCategoriesAnchor = (locale: Locale) => {
+    return LangContent[locale].categoriesAnchor;
+}

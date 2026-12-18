@@ -1,8 +1,7 @@
 'use client';
-import { assetUrl } from '@/app/helpers/assetUrl';
 
-import {Fragment, useContext, useState} from 'react';
-import { Popover, Transition } from '@headlessui/react';
+import {useContext, useState} from 'react';
+import CatalogMenu from "@/app/components/CatalogMenu";
 import {
     ShoppingBagIcon
 } from "@heroicons/react/24/outline";
@@ -11,10 +10,6 @@ import SearchComponent from "@/app/components/SearchComponent";
 import ShoppingCartComponent from "@/app/components/ShoppingCartComponent";
 import {CartContext} from "@/app/context/CartContext";
 import {getAbout} from "@/app/Lang/LangHelper";
-
-function classNames(...classes) {
-    return classes.filter(Boolean).join(' ');
-}
 
 const Navigation = ({navigation, locale}) => {
 
@@ -48,111 +43,14 @@ const Navigation = ({navigation, locale}) => {
 
                             <div className="contents lg:flex lg:h-full">
                                 {/* Flyout menus */}
-                                <Popover.Group className="contents lg:block lg:px-4">
-                                    <div className="contents lg:flex lg:h-full lg:justify-center lg:space-x-8">
-                                        {navigation.categories.map(category => (
-                                            <Popover key={category.name} className="flex h-full">
-                                                {({ open }) => (
-                                                    <>
-                                                        <Popover.Backdrop className="fixed inset-0 z-10" />
-                                                        <div className="relative z-20 flex">
-                                                            <Popover.Button
-                                                                className={classNames(
-                                                                    open
-                                                                        ? 'text-rose-300'
-                                                                        : 'text-gray-700 hover:text-gray-800',
-                                                                    'relative flex min-h-11 items-center justify-center whitespace-nowrap text-xs font-medium sm:text-sm transition-colors duration-200 ease-out'
-                                                                )}
-                                                            >
-                                                                {category.name}
-                                                                <span
-                                                                    className={classNames(
-                                                                        open
-                                                                            ? 'bg-rose-300'
-                                                                            : '',
-                                                                        'absolute inset-x-0 -bottom-px z-20 h-0.5 transition duration-200 ease-out'
-                                                                    )}
-                                                                    aria-hidden="true"
-                                                                />
-                                                            </Popover.Button>
-                                                        </div>
-
-                                                        <Transition
-                                                            as={Fragment}
-                                                            enter="transition ease-out duration-200"
-                                                            enterFrom="opacity-0"
-                                                            enterTo="opacity-100"
-                                                            leave="transition ease-in duration-150"
-                                                            leaveFrom="opacity-100"
-                                                            leaveTo="opacity-0"
-                                                        >
-                                                            <Popover.Panel className="absolute inset-x-0 top-full z-20 max-h-[calc(100dvh-4rem)] overflow-y-auto bg-white text-sm text-gray-500">
-                                                                {/* Presentational element used to render the bottom shadow, if we put the shadow on the actual panel it pokes out the top, so we use this shorter element to hide the top of the shadow */}
-                                                                <div
-                                                                    className="absolute inset-0 top-1/2 bg-white shadow"
-                                                                    aria-hidden="true"
-                                                                />
-                                                                {/* Fake border when menu is open */}
-                                                                <div
-                                                                    className="absolute inset-0 top-0 mx-auto h-px max-w-7xl px-8"
-                                                                    aria-hidden="true"
-                                                                >
-                                                                    <div
-                                                                        className={classNames(
-                                                                            open
-                                                                                ? 'bg-gray-200'
-                                                                                : 'bg-transparent',
-                                                                            'h-px w-full transition-colors duration-200 ease-out'
-                                                                        )}
-                                                                    />
-                                                                </div>
-
-                                                                <div className="relative">
-                                                                    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                                                                        <ul className="grid grid-cols-1 gap-2 py-4 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-10 lg:py-16">
-                                                                            {category.featured.length > 0 &&
-                                                                                category.featured.map(
-                                                                                    item => (
-                                                                                        <li
-                                                                                            key={
-                                                                                                item.name
-                                                                                            }
-                                                                                            className="group relative flex min-h-12 items-center gap-3 py-2 lg:block lg:py-0"
-                                                                                        >
-                                                                                            <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-gray-100 group-hover:opacity-75 lg:aspect-h-1 lg:aspect-w-1 lg:h-auto lg:w-auto lg:rounded-md">
-                                                                                                <img
-                                                                                                    src={assetUrl(item.category_image.path)}
-                                                                                                    alt={
-                                                                                                        item
-                                                                                                            .category_image
-                                                                                                            .alt
-                                                                                                    }
-                                                                                                    className="h-8 w-8 object-cover object-center lg:h-auto lg:w-auto"
-                                                                                                />
-                                                                                            </div>
-                                                                                            <a
-                                                                                                href={item.href}
-                                                                                                className="block min-w-0 break-words font-medium text-gray-600 lg:mt-4 lg:text-gray-900"
-                                                                                            >
-                                                                                                    <span
-                                                                                                        className="absolute inset-0 z-10"
-                                                                                                        aria-hidden="true"
-                                                                                                    />
-                                                                                                {
-                                                                                                    item.name
-                                                                                                }
-                                                                                            </a>
-                                                                                        </li>
-                                                                                    )
-                                                                                )}
-                                                                        </ul>
-                                                                    </div>
-                                                                </div>
-                                                            </Popover.Panel>
-                                                        </Transition>
-                                                    </>
-                                                )}
-                                            </Popover>
+                                <div className="contents lg:flex lg:h-full lg:justify-center lg:space-x-8">
+                                        {navigation.categories.map(category => category.featured.length > 0 && (
+                                            <CatalogMenu
+                                                key={category.name}
+                                                name={category.name}
+                                                categories={category.featured}
+                                                buttonClassName="flex min-h-11 items-center gap-1 whitespace-nowrap text-xs font-medium sm:text-sm"
+                                            />
                                         ))}
 
                                         <a
@@ -163,7 +61,6 @@ const Navigation = ({navigation, locale}) => {
                                         </a>
 
                                     </div>
-                                </Popover.Group>
                             </div>
 
                             <div className="contents lg:flex lg:flex-1 lg:items-center lg:justify-end">

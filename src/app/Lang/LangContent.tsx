@@ -153,6 +153,7 @@ export const LangContent = {
                     "Sa ponosom ističemo da se u našem procesu proizvodnje koriste isključivo visokokvalitetni prirodni materijali, kako bismo osigurali ekološku održivost i pružili vam proizvode vrhunskog kvaliteta.",
             },
         ],
+        categoriesAnchor: 'kategorije',
         aboutPage: {
             imgText1: 'Kreacija sa dušom biohemičara.',
             imgText2: 'Moda sa srcem, za život sa stilom...',
@@ -315,6 +316,7 @@ export const LangContent = {
                     "With pride, we emphasize that only high-quality natural materials are used in our manufacturing process to ensure environmental sustainability and provide you with top-quality products.",
             },
         ],
+        categoriesAnchor: 'categories',
         aboutPage: {
             imgText1: 'Creation with the soul of a biochemist.',
             imgText2: 'Fashion with heart, for a life with style...',
