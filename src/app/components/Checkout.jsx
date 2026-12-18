@@ -1,4 +1,5 @@
 'use client'
+import { formatPrice } from '@/app/helpers/formatPrice';
 import { assetUrl } from '@/app/helpers/assetUrl';
 
 import {Fragment, useContext, useEffect, useRef, useState} from 'react'
@@ -250,7 +251,7 @@ const Checkout = ({locale}) => {
                                             </ul>
 
                                         </div>
-                                        <p className="flex-none text-base font-medium">{state.getOrderLinePrice(product)} rsd</p>
+                                        <p className="flex-none text-base font-medium">{formatPrice(state.getOrderLinePrice(product))}</p>
                                     </li>
                                 ))}
                             </ul>
@@ -258,18 +259,18 @@ const Checkout = ({locale}) => {
                             <dl className="space-y-6 border-t border-gray-200 pt-6 text-sm font-medium text-gray-900 block">
                                 <div className="flex items-center justify-between">
                                     <dt className="text-gray-600">{getSubtotal(locale)}</dt>
-                                    <dd>{state.cart.subTotal} rsd</dd>
+                                    <dd>{formatPrice(state.cart.subTotal)}</dd>
                                 </div>
 
                                 <div className="flex items-center justify-between">
                                     <dt className="text-gray-600">{getShipping(locale)}</dt>
-                                    <dd>{state.cart.shipping} rsd</dd>
+                                    <dd>{formatPrice(state.cart.shipping)}</dd>
                                 </div>
 
 
                                 <div className="flex items-center justify-between border-t border-gray-200 pt-6">
                                     <dt className="text-base">{getOrderTotal(locale)}</dt>
-                                    <dd className="text-base">{state.cart.subTotal + state.cart.shipping} rsd</dd>
+                                    <dd className="text-base">{formatPrice(state.cart.subTotal + state.cart.shipping)}</dd>
                                 </div>
                             </dl>
 
@@ -278,7 +279,7 @@ const Checkout = ({locale}) => {
                                     <div className="mx-auto max-w-lg">
                                         <Popover.Button className="flex w-full items-center py-6 font-medium">
                                             <span className="mr-auto text-base">{getOrderTotal(locale)}</span>
-                                            <span className="mr-2 text-base">{state.cart.subTotal + state.cart.shipping} rsd</span>
+                                            <span className="mr-2 text-base">{formatPrice(state.cart.subTotal + state.cart.shipping)}</span>
                                             <ChevronUpIcon className="h-5 w-5 text-gray-500" aria-hidden="true" />
                                         </Popover.Button>
                                     </div>
@@ -311,12 +312,12 @@ const Checkout = ({locale}) => {
                                                 <dl className="mx-auto max-w-lg space-y-6">
                                                     <div className="flex items-center justify-between">
                                                         <dt className="text-gray-600">{getSubtotal(locale)}</dt>
-                                                        <dd>{state.cart.subTotal} rsd</dd>
+                                                        <dd>{formatPrice(state.cart.subTotal)}</dd>
                                                     </div>
 
                                                     <div className="flex items-center justify-between">
                                                         <dt className="text-gray-600">{getShipping(locale)}</dt>
-                                                        <dd>{state.cart.shipping} rsd</dd>
+                                                        <dd>{formatPrice(state.cart.shipping)}</dd>
                                                     </div>
                                                 </dl>
                                             </Popover.Panel>

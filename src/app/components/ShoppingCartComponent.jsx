@@ -1,3 +1,4 @@
+import { formatPrice } from '@/app/helpers/formatPrice';
 import { assetUrl } from '@/app/helpers/assetUrl';
 import {Fragment, useContext, useEffect} from 'react'
 import { Dialog, Transition } from '@headlessui/react'
@@ -95,7 +96,7 @@ const ShoppingCartComponent = ({locale, open, setOpen}) => {
                                                             }
                                                         </div>
                                                         <p className="row-span-2 row-end-2 font-medium text-gray-900 sm:order-1 sm:ml-6 sm:w-1/3 sm:flex-none sm:text-right">
-                                                            {state.getOrderLinePrice(product)} rsd
+                                                            {formatPrice(state.getOrderLinePrice(product))}
                                                         </p>
                                                         <div className="flex items-center sm:block sm:flex-none sm:text-center">
                                                             <label htmlFor={`quantity-${productIdx}`} className="sr-only">
@@ -136,15 +137,15 @@ const ShoppingCartComponent = ({locale, open, setOpen}) => {
                                                 <dl className="-my-4 divide-y divide-gray-200 text-sm">
                                                     <div className="flex items-center justify-between py-4">
                                                         <dt className="text-gray-600">{getSubtotal(locale)}</dt>
-                                                        <dd className="font-medium text-gray-900">{state.cart.subTotal} rsd</dd>
+                                                        <dd className="font-medium text-gray-900">{formatPrice(state.cart.subTotal)}</dd>
                                                     </div>
                                                     {/*<div className="flex items-center justify-between py-4">
                                                         <dt className="text-gray-600">{getShipping(locale)}</dt>
-                                                        <dd className="font-medium text-gray-900">{state.cart.shipping} rsd</dd>
+                                                        <dd className="font-medium text-gray-900">{formatPrice(state.cart.shipping)}</dd>
                                                     </div>
                                                     <div className="flex items-center justify-between py-4">
                                                         <dt className="text-base font-medium text-gray-900">{getOrderTotal(locale)}</dt>
-                                                        <dd className="text-base font-medium text-gray-900">{state.cart.subTotal + state.cart.shipping} rsd</dd>
+                                                        <dd className="text-base font-medium text-gray-900">{formatPrice(state.cart.subTotal + state.cart.shipping)}</dd>
                                                     </div>*/}
                                                 </dl>
                                             </div>

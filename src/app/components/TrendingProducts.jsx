@@ -1,3 +1,4 @@
+import { formatPrice } from '@/app/helpers/formatPrice';
 import { assetUrl } from '@/app/helpers/assetUrl';
 const TrendingProducts = async ({products, productHref}) => {
 
@@ -25,7 +26,7 @@ const TrendingProducts = async ({products, productHref}) => {
                                 </a>
                             </h3>
                             {/*<p className="mt-1 text-sm text-gray-500">{product.color}</p>*/}
-                            <p className="mt-1 text-sm font-medium text-gray-900">{product.price} rsd</p>
+                            <p className="mt-1 text-sm font-medium text-gray-900">{formatPrice(product.price)}</p>
                         </div>
                     ))}
                 </div>

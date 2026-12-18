@@ -1,4 +1,5 @@
 'use client'
+import { formatPrice } from '@/app/helpers/formatPrice';
 import { assetUrl } from '@/app/helpers/assetUrl';
 
 import { Tab } from "@headlessui/react";
@@ -125,7 +126,7 @@ const Product = ({ product, locale }) => {
 
                         <div className="mt-3">
                             <h2 className="sr-only">Product information</h2>
-                            <p className="text-3xl tracking-tight text-gray-600">{updatedProduct.totalPrice} rsd</p>
+                            <p className="text-3xl tracking-tight text-gray-600">{formatPrice(updatedProduct.totalPrice)}</p>
                         </div>
 
                         <div className="mt-6">
