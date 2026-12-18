@@ -2,6 +2,18 @@ import AxoisInstance from "@/app/api/AxiosInstance";
 import {Locale} from '@/app/interfaces/locale';
 import {buildMainNavigationObject} from "@/app/Lang/LangHelper";
 import AxiosInstance from "@/app/api/AxiosInstance";
+import { isAxiosError } from "axios";
+import { notFound } from "next/navigation";
+
+// Show the 404 page when the API does not know the slug; other errors stay errors.
+const getOr404 = async (url: string, locale: Locale) => {
+    try {
+        return await AxiosInstance.get(url, { headers: { Locale: locale } });
+    } catch (e) {
+        if (isAxiosError(e) && e.response?.status === 404) notFound();
+        throw e;
+    }
+};
 
 export const getDataForLayout = async (locale: Locale) => {
     process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
@@ -68,11 +80,7 @@ export async function getDataForCategoriesPage(params: any, locale: Locale) {
         isActive: category.slug === params.slug
     }));
 
-    const productsRes = await AxiosInstance.get('products/get-by-category-slug/' + params.slug,{
-        headers: {
-            Locale: locale
-        }
-    });
+    const productsRes = await getOr404('products/get-by-category-slug/' + params.slug, locale);
 
     const products = productsRes.data.map((product: any) => ({
         ...product,
@@ -83,11 +91,7 @@ export async function getDataForCategoriesPage(params: any, locale: Locale) {
 }
 
 export async function getDataForProductPage(params: any, locale: Locale) {
-    const productRes = await AxoisInstance.get('products/find-by-slug/' + params.slug, {
-        headers: {
-            Locale: locale
-        }
-    });
+    const productRes = await getOr404('products/find-by-slug/' + params.slug, locale);
     const product = productRes.data
 
     return {product}

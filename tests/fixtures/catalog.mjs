@@ -18,6 +18,7 @@ export function catalog(locale = 'sr') {
 
 export function apiResponse(path, locale) {
     const { product, category } = catalog(locale);
+    if (path.endsWith('/missing')) return null;
     if (path === '/api/products/find-by-slug/test-modifiers') {
         return {
             ...product,

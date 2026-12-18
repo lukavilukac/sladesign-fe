@@ -427,3 +427,10 @@ test('an order that takes longer than the default API timeout still succeeds', a
     await page.locator('form button[type="submit"]').click();
     await expect(page.getByRole('heading', { name: 'Successful order!' })).toBeVisible({ timeout: 20000 });
 });
+
+test('unknown products and categories show the 404 page', async ({ page }) => {
+    for (const path of ['/proizvod/missing', '/product/missing', '/kategorije/missing', '/categories/missing']) {
+        await page.goto(path);
+        await expect(page.getByText('This page could not be found.')).toBeVisible();
+    }
+});
