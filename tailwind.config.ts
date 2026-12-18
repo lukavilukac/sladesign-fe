@@ -33,6 +33,8 @@ const config: Config = {
         'heading-sm': ['1.75rem', '1.2'],
         heading: ['2.25rem', '1.2'],
         'title-sm': ['2.1875rem', '1.2'],
+        'product-sm': ['1.8125rem', '1.25'],
+        product: ['2.5rem', '1.2'],
         title: ['2.875rem', '1.15'],
         'hero-sm': ['2.625rem', '1.1'],
         hero: ['4.125rem', '1.08'],
@@ -41,7 +43,7 @@ const config: Config = {
       textDecorationThickness: { 1.5: '1.5px' },
       textUnderlineOffset: { 6: '6px' },
       maxWidth: { site: '79rem' },
-      spacing: { 13: '3.25rem', 18: '4.5rem', 55: '13.75rem' },
+      spacing: { 4.5: '1.125rem', 13: '3.25rem', 18: '4.5rem', 55: '13.75rem' },
     },
   },
   plugins: [

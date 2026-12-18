@@ -1,6 +1,6 @@
 'use client';
 
-import {useContext, useState} from 'react';
+import {useContext} from 'react';
 import CatalogMenu from "@/app/components/CatalogMenu";
 import {
     ShoppingBagIcon
@@ -13,14 +13,7 @@ import {getAbout} from "@/app/Lang/LangHelper";
 
 const Navigation = ({navigation, locale}) => {
 
-    const [cartOpen, setCartOpen] = useState(false);
     const state = useContext(CartContext);
-
-    const handleShoppingBagIconClick = () => {
-        if (state.cart.order_lines.length > 0) {
-            setCartOpen(true);
-        }
-    }
 
     return <>
         <header className="relative">
@@ -76,7 +69,7 @@ const Navigation = ({navigation, locale}) => {
                                     <div className="flow-root lg:ml-8">
                                         <button
                                             type="button"
-                                            onClick={handleShoppingBagIconClick}
+                                            onClick={state.openCart}
                                             className="group flex min-h-11 items-center justify-center lg:-m-2 lg:p-2"
                                         >
                                             <ShoppingBagIcon
@@ -84,7 +77,7 @@ const Navigation = ({navigation, locale}) => {
                                                 aria-hidden="true"
                                             />
                                             <span className="ml-1 text-sm font-medium text-gray-700 group-hover:text-gray-800">
-                                                    {state.cart.order_lines.length}
+                                                    {state.getItemCount()}
                                                 </span>
                                             <span className="sr-only">
                                                     items in cart, view bag
@@ -92,7 +85,7 @@ const Navigation = ({navigation, locale}) => {
                                         </button>
                                     </div>
 
-                                    <ShoppingCartComponent locale={locale} open={cartOpen} setOpen={setCartOpen}></ShoppingCartComponent>
+                                    <ShoppingCartComponent locale={locale} hasCategories={navigation.categories[0].featured.length > 0}/>
                                 </div>
                             </div>
                         </div>
