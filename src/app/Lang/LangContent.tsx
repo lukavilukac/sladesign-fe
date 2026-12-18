@@ -159,6 +159,7 @@ export const LangContent = {
         categoriesTitle: 'Kategorije',
         closeCategories: 'Zatvori kategorije',
         emptyCategory: 'U ovoj kategoriji trenutno nema proizvoda.',
+        featuredTitle: 'Izdvajamo iz ponude',
         aboutPage: {
             imgText1: 'Kreacija sa dušom biohemičara.',
             imgText2: 'Moda sa srcem, za život sa stilom...',
@@ -327,6 +328,7 @@ export const LangContent = {
         categoriesTitle: 'Categories',
         closeCategories: 'Close categories',
         emptyCategory: 'There are no products in this category at the moment.',
+        featuredTitle: 'Featured products',
         aboutPage: {
             imgText1: 'Creation with the soul of a biochemist.',
             imgText2: 'Fashion with heart, for a life with style...',

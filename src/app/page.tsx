@@ -27,7 +27,7 @@ export default async function Page() {
 
                     <Stimilation locale={locale} />
 
-                    <TrendingProducts  products={data.products} productHref={data.productHref}/>
+                    <TrendingProducts products={data.products} productHref={data.productHref} locale={locale}/>
 
                 </main>
 
