@@ -92,7 +92,7 @@ export const LangContent = {
             next: 'Sledeća slika'
         },
         productFacts: {
-            delivery: 'Dostava 500 RSD, besplatna od 6.000 RSD u Srbiji',
+            delivery: 'Dostava 550 RSD, besplatna od 6.000 RSD u Srbiji',
             payment: 'Plaćanje pouzećem, kada paket stigne'
         },
         returnsPossible: 'Ako vam proizvod ne odgovara, nudimo mogućnost povraćaja.',
@@ -126,7 +126,7 @@ export const LangContent = {
             note: 'Napomena',
             noteHint: 'Na primer, kada vam odgovara dostava ili posebna želja za porudžbinu.',
             emailTerms: ['Kako koristimo vaš email piše u', 'uslovima korišćenja'],
-            orderTerms: ['Slanjem porudžbine prihvatate', 'uslove korišćenja'],
+            orderTerms: ['Porudžbina vas obavezuje na plaćanje pouzećem. Slanjem prihvatate', 'uslove korišćenja'],
             countryCode: 'Pozivni broj države',
             countryNames: { Serbia: 'Srbija' } as Record<string, string>,
             totalWithDelivery: 'Ukupno sa dostavom',
@@ -160,12 +160,10 @@ export const LangContent = {
         },
         benefits: {
             label: 'Dostava, plaćanje i povraćaj',
-            delivery: { name: 'Dostava 500 RSD', description: 'Besplatna od 6.000 RSD u Srbiji.' },
+            delivery: { name: 'Dostava 550 RSD', description: 'Post Express, od 1 do 5 radnih dana. Besplatna od 6.000 RSD u Srbiji.' },
             payment: { name: 'Plaćanje pouzećem', description: 'Plaćate kada paket stigne.' },
             handmade: { name: 'Ručni rad', description: 'Svaki detalj dizajnira i izrađuje Slavica.' },
-            returnsTitle: 'Povraćaj',
-            longWarranty: { name: 'Garantovan kvalitet', description: 'Proizvodi dolaze sa dugoročnom garancijom.' },
-            naturalMaterials: { name: 'Prirodna elegancija', description: 'Koristimo isključivo prirodne materijale.' }
+            returnsTitle: 'Povraćaj'
         },
         footer: {
             label: 'Podnožje',
@@ -272,7 +270,7 @@ export const LangContent = {
             next: 'Next image'
         },
         productFacts: {
-            delivery: 'Delivery 500 RSD, free from 6.000 RSD in Serbia',
+            delivery: 'Delivery 550 RSD, free from 6.000 RSD in Serbia',
             payment: 'Cash on delivery, when the package arrives'
         },
         returnsPossible: 'If the product does not suit you, we offer a return option.',
@@ -306,7 +304,7 @@ export const LangContent = {
             note: 'Note',
             noteHint: 'For example, a good time for the delivery or a special request.',
             emailTerms: ['How we use your email is explained in the', 'terms of use'],
-            orderTerms: ['By placing the order you accept the', 'terms of use'],
+            orderTerms: ['The order obliges you to pay on delivery. By placing it you accept the', 'terms of use'],
             countryCode: 'Country calling code',
             countryNames: {} as Record<string, string>,
             totalWithDelivery: 'Total with delivery',
@@ -340,12 +338,10 @@ export const LangContent = {
         },
         benefits: {
             label: 'Delivery, payment and returns',
-            delivery: { name: 'Delivery 500 RSD', description: 'Free from 6.000 RSD in Serbia.' },
+            delivery: { name: 'Delivery 550 RSD', description: 'Post Express, 1 to 5 working days. Free from 6.000 RSD in Serbia.' },
             payment: { name: 'Cash on delivery', description: 'You pay when the package arrives.' },
             handmade: { name: 'Handmade', description: 'Every detail is designed and made by Slavica.' },
-            returnsTitle: 'Returns',
-            longWarranty: { name: 'Guaranteed quality', description: 'Products come with a long-term warranty.' },
-            naturalMaterials: { name: 'Natural elegance', description: 'We use only natural materials.' }
+            returnsTitle: 'Returns'
         },
         footer: {
             label: 'Footer',

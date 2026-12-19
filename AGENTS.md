@@ -63,7 +63,7 @@ other projects and do not remove volumes or stop unrelated containers.
 - `src/app/components/ShopDocument.tsx`: the `<html>` frame shared by both
   layouts: fonts, cart provider, navigation, and footer.
 - `src/app/static/siteContent.ts`: owner texts (contact, return terms, terms of
-  use, confirmed claims). Empty values are hidden on the site.
+  use). Empty values are hidden on the site.
 - `src/app/components/`: shared storefront and checkout components.
 - `src/app/api/AxiosInstance.tsx`: shared Axios client.
 - `src/app/api/DataProvider.tsx`: server-side catalog/navigation data helpers.

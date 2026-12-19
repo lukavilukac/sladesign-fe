@@ -1,5 +1,4 @@
 import { getReturnTerms, getTexts } from '@/app/Lang/LangHelper';
-import { confirmedClaims } from '@/app/static/siteContent';
 
 const Stimilation = ({ locale }) => {
     const texts = getTexts(locale).benefits;
@@ -7,10 +6,8 @@ const Stimilation = ({ locale }) => {
         texts.delivery,
         texts.payment,
         texts.handmade,
-        { name: texts.returnsTitle, description: getReturnTerms(locale) },
-        confirmedClaims.longWarranty && texts.longWarranty,
-        confirmedClaims.naturalMaterials && texts.naturalMaterials
-    ].filter(Boolean);
+        { name: texts.returnsTitle, description: getReturnTerms(locale) }
+    ];
 
     return (
         <section aria-label={texts.label} className="border-y border-line">

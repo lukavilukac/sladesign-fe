@@ -1,4 +1,4 @@
-import { addButton, expect, locales, readCart, skipPageCache, test, texts } from './shop';
+import { addButton, expect, locales, submitForm, readCart, skipPageCache, test, texts } from './shop';
 import { localPhone } from '../../src/app/helpers/localPhone';
 
 const noSideScroll = () => document.documentElement.scrollWidth <= innerWidth;
@@ -133,15 +133,15 @@ for (const locale of locales) {
         await addButton(page, locale).click();
         await page.goto(t.checkout);
         await page.locator('#email_address').fill('test@example.invalid');
-        await page.locator('form button[type="submit"]').click();
+        await submitForm(page);
         await expect(page.locator('#phone_number')).toHaveValue('');
         await expect(page.locator('#first_name')).toHaveValue(order.first_name);
-        await page.locator('form button[type="submit"]').click();
+        await submitForm(page);
         await expect(page.locator('#phone_number')).toHaveAttribute('aria-invalid', 'true');
         expect(sent).toHaveLength(0);
         for (const typed of ['0691112222', '+381 69 111 2222']) {
             await page.locator('#phone_number').fill(typed);
-            await page.locator('form button[type="submit"]').click();
+            await submitForm(page);
             await page.getByRole('dialog').getByRole('button').click();
             await expect(page.getByRole('dialog')).toHaveCount(0);
         }
@@ -157,13 +157,12 @@ for (const locale of locales) {
         await page.goto(t.simple);
         await addButton(page, locale).click();
         await page.goto(t.checkout);
-        const submit = page.locator('form button[type="submit"]');
         await page.locator('#email_address').fill('test@example.invalid');
-        await submit.click();
+        await submitForm(page);
         for (const [name, value] of Object.entries(order)) await page.locator(`#${name}`).fill(value);
         const note = page.getByRole('textbox', { name: locale === 'sr' ? /^Napomena/ : /^Note/ });
         await expect(note).toHaveJSProperty('tagName', 'TEXTAREA');
-        await submit.click();
+        await submitForm(page);
         await page.getByRole('dialog').getByRole('button').click();
         await note.fill('a'.repeat(1100));
         await expect(note).toHaveValue('a'.repeat(1000));
@@ -173,7 +172,7 @@ for (const locale of locales) {
         await note.pressSequentially('Drugi red');
         expect(await page.evaluate(noSideScroll)).toBe(true);
         expect(sent).toHaveLength(1); // Enter adds a line and does not send
-        await submit.click();
+        await submitForm(page);
         await expect(page.getByRole('dialog').getByRole('button')).toBeVisible();
         expect(sent.map(data => data.note)).toEqual(['', 'Prvi red\nDrugi red']);
     });
@@ -268,10 +267,10 @@ for (const locale of locales) {
         await dialog.getByRole('button', { name: new RegExp(`${t.increase.source}: Old with size`) }).click();
         await expect.poll(async () => (await readCart(page)).subTotal).toBe(4000);
         expect((await readCart(page)).order_lines[0].quantity).toBe(3);
-        await expect(dialog).toContainText('4.500 RSD');
+        await expect(dialog).toContainText('4.550 RSD');
     });
 
-    test(`${locale}: delivery is 500 RSD below 6.000 and free from 6.000`, async ({ page }) => {
+    test(`${locale}: delivery is 550 RSD below 6.000 and free from 6.000`, async ({ page }) => {
         const free = locale === 'sr' ? 'Besplatna' : 'Free';
         await page.goto(t.product); // 1.100 with the first size
         await addButton(page, locale).click();
@@ -280,7 +279,7 @@ for (const locale of locales) {
         const increase = dialog.getByRole('button', { name: t.increase });
         for (let i = 0; i < 4; i++) await increase.click();
         await expect(dialog).toContainText(locale === 'sr' ? 'Još 500 RSD' : 'Only 500 RSD'); // 5.500 so far
-        await expect(dialog).toContainText('6.000 RSD');
+        await expect(dialog).toContainText('6.050 RSD');
         await expect(dialog.getByText(free, { exact: true })).toHaveCount(0);
         await increase.click();
         await expect(dialog.getByText(free, { exact: true })).toBeVisible();
@@ -297,10 +296,10 @@ for (const locale of locales) {
         await addButton(page, locale).click();
         await page.goto(t.checkout);
         const submit = page.locator('form button[type="submit"]');
-        await submit.click();
+        await submitForm(page);
         await expect(page.locator('#email_address')).toBeFocused();
         await page.locator('#email_address').fill('test@example.invalid');
-        await submit.click();
+        await submitForm(page);
         await expect(page.locator('#phone_number')).toBeFocused();
         await submit.click({ delay: 300 }); // a slow click: the button must not move away meanwhile
         await expect(page.locator('form [aria-invalid="true"]')).toHaveCount(6);
@@ -324,9 +323,9 @@ for (const locale of locales) {
         await page.goto(t.checkout);
         const submit = page.locator('form button[type="submit"]');
         await page.locator('#email_address').fill('test@example.invalid');
-        await submit.click();
+        await submitForm(page);
         for (const [name, value] of Object.entries(order)) await page.locator(`#${name}`).fill(value);
-        await submit.click();
+        await submitForm(page);
         await expect(submit).toBeDisabled();
         await expect(submit).toHaveText(locale === 'sr' ? 'Šaljemo…' : 'Sending…');
         await page.locator('#city').press('Enter');
@@ -338,16 +337,15 @@ for (const locale of locales) {
         let sent = 0;
         await page.route('**/orders/create', route => { sent++; return route.fulfill({ json: {} }); });
         await page.goto(t.checkout);
-        const submit = page.locator('form button[type="submit"]');
         await page.locator('#email_address').fill('test@example.invalid');
-        await submit.click();
+        await submitForm(page);
         for (const [name, value] of Object.entries(order)) await page.locator(`#${name}`).fill(value);
-        await submit.click();
+        await submitForm(page);
         await expect(page.getByRole('dialog').getByText(t.emptyCart)).toBeVisible();
         expect(sent).toBe(0);
     });
 
-    test(`${locale}: pages say their language and hide unfinished content`, async ({ page }) => {
+    test(`${locale}: pages say their language and link to the terms and the contact`, async ({ page }) => {
         const terms = locale === 'sr' ? '/uslovi-koriscenja' : '/terms';
         for (const path of [t.home, t.category, t.product, t.checkout, t.about]) {
             await page.goto(path);
@@ -358,18 +356,22 @@ for (const locale of locales) {
             const text = await page.locator('body').innerText();
             expect(text).not.toMatch(/\[[A-ZČĆŠŽĐ :]+\]|undefined|NaN|\brsd\b/);
             expect(text).not.toMatch(/dugoročn|long-term|prirodn\w* materijal|natural materials/i);
-            await expect(page.locator(`a[href="${terms}"]`)).toHaveCount(0);
+            await expect(page.locator(`a[href="${terms}"]`).last()).toBeVisible();
+            await expect(page.locator('footer a[href="mailto:sladesignns@gmail.com"]')).toBeVisible();
         }
-        // Empty terms are not a page yet.
         await page.goto(terms);
-        await expect(page.getByText('This page could not be found.')).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(locale === 'sr' ? 'Uslovi korišćenja' : 'Terms of use');
+        await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(11);
+        await expect(page.getByRole('main')).toContainText(locale === 'sr' ? 'u roku od 14 dana od dana kada ste primili' : 'within 14 days of the day you received');
+        expect(await page.locator('body').innerText()).not.toMatch(/##|\]\(/);
+        await expect(page.getByRole('main').getByRole('link', { name: /Post Express/ })).toHaveAttribute('href', /^http:\/\/www\.postexpress\.rs\/.+cenovnik/);
     });
 
     test(`${locale}: nothing overflows a 320px screen`, async ({ page }) => {
         await page.setViewportSize({ width: 320, height: 640 });
         await page.goto(t.simple);
         await addButton(page, locale).click();
-        for (const path of [t.home, t.category, t.product, t.checkout, t.about]) {
+        for (const path of [t.home, t.category, t.product, t.checkout, t.about, locale === 'sr' ? '/uslovi-koriscenja' : '/terms']) {
             await page.goto(path);
             await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
             expect(await page.evaluate(noSideScroll), path).toBeTruthy();

@@ -1,5 +1,5 @@
 import { catalog as fixtureCatalog } from '../fixtures/catalog.mjs';
-import { addButton, expect, locales, readCart, test, texts } from './shop';
+import { addButton, expect, locales, submitForm, readCart, test, texts } from './shop';
 
 for (const locale of locales) {
     const t = texts[locale];
@@ -233,11 +233,10 @@ for (const locale of locales) {
             await dialog.getByRole('link', { name: t.toCheckout }).click();
             await expect(page).toHaveURL(new RegExp(`${checkout}$`));
             await expect.poll(async () => (await cart()).shipping).toBeGreaterThan(0);
-            const submit = page.locator('form button[type="submit"]');
-            await submit.click();
+            await submitForm(page);
             await expect(page.getByText(locale === 'sr' ? 'Upišite ispravnu email adresu' : 'Enter a valid email address')).toBeVisible();
             await page.locator('[name="email_address"]').fill('test@example.invalid');
-            await submit.click();
+            await submitForm(page);
             await expect(page.locator('[name="first_name"]')).toBeVisible();
             const values = { email_address: 'test@example.invalid', phone_number: '123456789', first_name: 'Test', last_name: 'Customer', address: 'Synthetic street 1', city: 'Test City', postal_code: '11000' };
             for (const [name, value] of Object.entries(values).filter(([name]) => name !== 'email_address')) await page.locator(`[name="${name}"]`).fill(value);
@@ -245,7 +244,7 @@ for (const locale of locales) {
                 await page.route('**/orders/create', route => route.fulfill({ status: 500, json: { message: 'Internal server details' } }));
             }
             const request = page.waitForRequest(r => r.url().endsWith('/orders/create') && r.method() === 'POST');
-            await submit.click();
+            await submitForm(page);
             const body = (await request).postDataJSON();
             expect(body.order_lines).toEqual([{ price: 1100, quantity: 3, product_id: 9001, modifier_ids: [101] }]);
             expect(body.price).toBe(3300);
@@ -260,7 +259,7 @@ for (const locale of locales) {
                 expect((await cart()).order_lines).toHaveLength(1);
                 await page.unroute('**/orders/create');
                 const retry = page.waitForRequest(r => r.url().endsWith('/orders/create') && r.method() === 'POST');
-                await submit.click();
+                await submitForm(page);
                 expect((await retry).postDataJSON()).toEqual(body);
                 await expect(page.getByRole('heading', { name: locale === 'sr' ? 'Uspešna porudžbina!' : 'Successful order!' })).toBeVisible();
             }
@@ -283,7 +282,7 @@ test('Serbia delivery and free shipping threshold', async ({ page, isMobile }) =
     await page.goto('/checkout');
     const cart = () => readCart(page);
     await expect.poll(async () => (await cart()).subTotal).toBe(5500);
-    await expect.poll(async () => (await cart()).shipping).toBe(500);
+    await expect.poll(async () => (await cart()).shipping).toBe(550);
     await page.locator('[name="email_address"]').fill('test@example.invalid');
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByText('Country: Serbia')).toBeVisible();
@@ -334,11 +333,11 @@ for (const locale of locales) {
             await expect(page.locator('#phone_number')).toHaveAccessibleDescription(/\+381/);
             await expect(page.getByText('+381', { exact: true })).toBeVisible();
             await expect(page.locator('#postal_code')).toHaveValue('');
-            await page.locator('form button[type="submit"]').click();
+            await submitForm(page);
             await expect(page.locator('#phone_number')).toHaveAttribute('aria-invalid', 'true');
             await expect(page.locator('#phone_number')).toBeFocused();
             await page.locator('#phone_number').fill('691111111');
-            await page.locator('form button[type="submit"]').click();
+            await submitForm(page);
             await expect(page.locator('#postal_code')).toHaveAttribute('aria-invalid', 'true');
             await expect(page.locator('#postal_code')).toHaveAccessibleDescription(locale === 'sr' ? 'Upišite poštanski broj, na primer 21000.' : 'Enter the postal code, for example 21000.');
             await expect(page.locator('#postal_code')).toBeFocused();
@@ -346,7 +345,7 @@ for (const locale of locales) {
             await page.locator('#email_address').fill('new@example.invalid');
             await expect(page.locator('#first_name')).toBeHidden();
             await page.route('**/customers/lookup', route => route.fulfill({ json: { exists: false, user: null, shipping: null } }));
-            await page.locator('form button[type="submit"]').click();
+            await submitForm(page);
             await expect(page.locator('#first_name')).toHaveValue('');
             await expect(page.locator('#address')).toHaveValue('');
             expect(requests).toEqual(['test@example.invalid']);
@@ -356,14 +355,14 @@ for (const locale of locales) {
         await page.route('**/customers/lookup', route => route.fulfill({ status: 429, json: {} }));
         await page.goto(locale === 'sr' ? '/porudzbina' : '/checkout');
         await page.locator('#email_address').fill('test@example.invalid');
-        await page.locator('form button[type="submit"]').click();
+        await submitForm(page);
         await expect(page.locator('form').getByRole('alert')).toContainText(locale === 'sr' ? 'Previše pokušaja' : 'Too many attempts');
         await expect(page.locator('#first_name')).toBeHidden();
         await page.route('**/customers/lookup', route => route.fulfill({ status: 500, json: {} }));
-        await page.locator('form button[type="submit"]').click();
+        await submitForm(page);
         await expect(page.locator('form').getByRole('alert')).toContainText(locale === 'sr' ? 'Provera email adrese nije uspela' : 'We could not check');
         await page.route('**/customers/lookup', route => route.fulfill({ json: { exists: false } }));
-        await page.locator('form button[type="submit"]').click();
+        await submitForm(page);
         await expect(page.locator('#first_name')).toBeVisible();
     });
 }
@@ -421,14 +420,14 @@ test('an order that takes longer than the default API timeout still succeeds', a
     await addButton(page, 'en').click();
     await page.goto('/checkout');
     await page.locator('#email_address').fill('test@example.invalid');
-    await page.locator('form button[type="submit"]').click();
+    await submitForm(page);
     const values = { phone_number: '123456789', first_name: 'Test', last_name: 'Customer', address: 'Synthetic street 1', city: 'Test City', postal_code: '11000' };
     for (const [name, value] of Object.entries(values)) await page.locator(`#${name}`).fill(value);
     await page.route('**/orders/create', async route => {
         await new Promise(resolve => setTimeout(resolve, 11000));
         await route.fulfill({ status: 201, json: [] });
     });
-    await page.locator('form button[type="submit"]').click();
+    await submitForm(page);
     await expect(page.getByRole('heading', { name: 'Successful order!' })).toBeVisible({ timeout: 20000 });
 });
 

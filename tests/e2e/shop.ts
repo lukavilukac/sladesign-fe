@@ -21,6 +21,15 @@ export const test = base.extend({
 
 export { expect };
 
+// Sends the email or the whole order form. Firefox still adjusts the page for a few frames after a jump to the button. A click sent in that moment
+// is pressed on the button and released next to it, which no person is fast enough to do.
+export const submitForm = async (page: Page) => {
+    const submit = page.locator('form button[type="submit"]');
+    await submit.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(250);
+    await submit.click();
+};
+
 export const locales = ['sr', 'en'] as const;
 
 export const texts = {

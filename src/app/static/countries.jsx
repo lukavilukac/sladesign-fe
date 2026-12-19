@@ -2,7 +2,7 @@ export const countries = [
     {
         'phone': "381",
         "code": "RS",
-        "shipping_price": 500,
+        "shipping_price": 550,
         "name": "Serbia"
     },
     // {
