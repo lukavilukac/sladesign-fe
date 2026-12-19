@@ -67,6 +67,9 @@ other projects and do not remove volumes or stop unrelated containers.
 - `src/app/components/`: shared storefront and checkout components.
 - `src/app/api/AxiosInstance.tsx`: shared Axios client.
 - `src/app/api/DataProvider.tsx`: server-side catalog/navigation data helpers.
+  The API limits requests per address and this server reads for all visitors, so
+  they share each answer for a minute (`CATALOG_CACHE_SECONDS`); see
+  `src/app/helpers/sharedAnswers.ts`.
   This `api` directory is not currently a set of Next.js route handlers.
 - `src/app/Lang/LangContent.tsx` and `LangHelper.tsx`: translations and helpers.
 - `src/app/interfaces/locale.ts`: the supported `sr` and `en` locale union.

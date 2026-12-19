@@ -17,6 +17,7 @@ export default defineConfig({
             timeout: 180000,
             env: {
                 API_BASE_URL: 'http://127.0.0.1:4010/api',
+                CATALOG_CACHE_SECONDS: '0', // Tests change the catalog and expect to see it at once
                 // Images too: the image resizer of the test server must not read production files.
                 NEXT_PUBLIC_ASSET_BASE_URL: 'http://127.0.0.1:4010',
                 NEXT_DIST_DIR: '.next-e2e'

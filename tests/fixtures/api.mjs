@@ -3,6 +3,7 @@ import { deflateSync, crc32 } from 'node:zlib';
 import { apiResponse } from './catalog.mjs';
 
 let categoryCount = 5;
+let refuse = false;
 
 const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -17,6 +18,17 @@ const server = createServer((req, res) => {
         categoryCount = Number(url.searchParams.get('count'));
         res.writeHead(204);
         return res.end();
+    }
+
+    // Like the real API when it gets too many requests.
+    if (url.pathname === '/test/refuse') {
+        refuse = url.searchParams.get('on') === 'true';
+        res.writeHead(204);
+        return res.end();
+    }
+    if (refuse) {
+        res.writeHead(429, { 'Content-Type': 'application/json' });
+        return res.end('{}');
     }
 
     // Never forward test requests to an external API or accept real orders. Like the real API, categories are limited to 5 by default.

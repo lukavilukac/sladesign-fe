@@ -70,6 +70,11 @@ export const LangContent = {
         orderErrorTitle: 'Ooops! Greška u sistemu.',
         orderErrorDescription: 'Porudžbina nije potvrđena. Vaša korpa i podaci su sačuvani, pokušajte ponovo.',
         orderErrorButton: 'Nazad na porudžbinu',
+        loadError: {
+            title: 'Strana trenutno ne može da se učita',
+            text: 'Pokušajte ponovo za nekoliko trenutaka. Vaša korpa je sačuvana.',
+            retry: 'Pokušaj ponovo'
+        },
         confirmationTitle: "Uspešna porudžbina!",
         confirmationDescription: "Hvala vam na porudžbini! Primili smo vašu porudžbinu i uskoro ćemo je obraditi.",
         pickupConfirmation: 'Hvala vam na porudžbini! Javićemo vam se da dogovorimo vreme preuzimanja.',
@@ -263,6 +268,11 @@ export const LangContent = {
         orderErrorTitle: 'Oops! A system error occurred.',
         orderErrorDescription: 'Your order was not confirmed. Your cart and details are saved, please try again.',
         orderErrorButton: 'Back to checkout',
+        loadError: {
+            title: 'This page cannot be loaded right now',
+            text: 'Please try again in a few moments. Your cart is saved.',
+            retry: 'Try again'
+        },
         confirmationTitle: "Successful order!",
         confirmationDescription: "Thank you for your order! We've received your order, and we'll process it shortly.",
         pickupConfirmation: 'Thank you for your order! We will contact you to arrange the pickup time.',

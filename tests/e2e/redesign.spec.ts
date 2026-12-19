@@ -1,5 +1,6 @@
 import { addButton, expect, locales, submitForm, readCart, skipPageCache, test, texts } from './shop';
 import { localPhone } from '../../src/app/helpers/localPhone';
+import { sharedAnswers } from '../../src/app/helpers/sharedAnswers';
 
 const noSideScroll = () => document.documentElement.scrollWidth <= innerWidth;
 
@@ -96,6 +97,56 @@ test('a phone number never repeats the country code', () => {
     }
     expect(localPhone('+49 151 2345678', '381')).toBe('+491512345678');
     expect(localPhone('', '381')).toBe('');
+});
+
+test('visitors share one answer, and the last good one stays while the API fails', async () => {
+    const gone = new Error('404');
+    const shared = sharedAnswers(0.3, error => error === gone);
+    const expire = () => new Promise(resolve => setTimeout(resolve, 350));
+    let calls = 0;
+    const read = (result: string | Error) => shared('sr products', async () => {
+        calls++;
+        if (result instanceof Error) throw result;
+        return result;
+    });
+    expect(await Promise.all(['first', 'second', 'third'].map(read))).toEqual(['first', 'first', 'first']);
+    await expire();
+    expect(await read('new')).toBe('new');
+    await expire();
+    expect(await read(new Error('429'))).toBe('new');
+    expect(await read('not asked for yet')).toBe('new');
+    expect(calls).toBe(3);
+    await expire();
+    await expect(read(gone)).rejects.toThrow('404'); // a deleted product does not stay
+    await expect(read(new Error('429'))).rejects.toThrow('429');
+    expect(await read('back')).toBe('back'); // a failed first reading is not kept
+});
+
+test.describe('the API refuses requests', () => {
+    test.afterEach(async ({ request }) => {
+        await request.get('http://127.0.0.1:4010/test/refuse?on=false');
+    });
+
+    for (const locale of locales) {
+        test(`${locale}: pages that were open before stay, a new one offers another try`, async ({ page, request }) => {
+            const t = texts[locale];
+            const pages = [[t.product, t.productName], [t.category, t.categoryName]];
+            for (const [path] of pages) await page.goto(path);
+            await request.get('http://127.0.0.1:4010/test/refuse?on=true');
+            for (const [path, name] of pages) {
+                await page.goto(path);
+                await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+                await expect(page.getByRole('button', { name: t.catalog, exact: true })).toBeVisible();
+            }
+            await page.goto(t.product.replace('test-product', `unseen-${Date.now()}`));
+            await expect(page.getByRole('heading', { name: locale === 'sr' ? 'Strana trenutno ne može da se učita' : 'This page cannot be loaded right now' })).toBeVisible();
+            await expect(page.getByRole('button', { name: t.cart })).toBeVisible();
+            expect(await page.evaluate(noSideScroll)).toBe(true);
+            await request.get('http://127.0.0.1:4010/test/refuse?on=false');
+            await page.getByRole('button', { name: locale === 'sr' ? 'Pokušaj ponovo' : 'Try again' }).click();
+            await expect(page.getByRole('heading', { name: t.productName, level: 1 })).toBeVisible(); // the test API knows every product
+        });
+    }
 });
 
 for (const locale of locales) {
