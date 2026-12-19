@@ -11,7 +11,7 @@ for (const locale of locales) {
         const section = page.getByRole('region', { name: t.categories });
         const cards = section.getByRole('listitem');
         await expect(cards).toHaveCount(5);
-        // Two in a row on a phone with the odd last one over the whole row; 3 + 2 on a tablet.
+        // Two in a row on a phone with the odd last one in the middle; 3 + 2 on a tablet.
         for (const [width, inFirstRow] of [[320, 2], [390, 2], [768, 3]]) {
             await page.setViewportSize({ width, height: 844 });
             const boxes = await cards.evaluateAll(elements => elements.map(element => {
@@ -22,9 +22,9 @@ for (const locale of locales) {
                 expect(box.x).toBeGreaterThanOrEqual(0);
                 expect(box.right).toBeLessThanOrEqual(width);
             }
-            for (const box of boxes.slice(0, 4)) expect(Math.abs(box.width - boxes[0].width)).toBeLessThan(1);
+            for (const box of boxes) expect(Math.abs(box.width - boxes[0].width)).toBeLessThan(1);
             expect(boxes.filter(box => box.y === boxes[0].y)).toHaveLength(inFirstRow);
-            if (width < 768) expect(boxes[4].width).toBeGreaterThan(boxes[0].width * 2);
+            if (width < 768) expect(Math.abs(boxes[4].x + boxes[4].width / 2 - width / 2)).toBeLessThan(1);
             expect(await section.evaluate(element => [element, ...Array.from(element.querySelectorAll('*'))].every(node => node.scrollWidth <= node.clientWidth + 1 || getComputedStyle(node).display === 'inline'))).toBeTruthy();
         }
         await cards.first().getByRole('link').click();
@@ -279,10 +279,10 @@ test('Serbia delivery and free shipping threshold', async ({ page, isMobile }) =
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/product/test-product');
     const add = addButton(page, 'en');
-    for (let i = 0; i < 4; i++) await add.click();
+    for (let i = 0; i < 5; i++) await add.click();
     await page.goto('/checkout');
     const cart = () => readCart(page);
-    await expect.poll(async () => (await cart()).subTotal).toBe(4400);
+    await expect.poll(async () => (await cart()).subTotal).toBe(5500);
     await expect.poll(async () => (await cart()).shipping).toBe(500);
     await page.locator('[name="email_address"]').fill('test@example.invalid');
     await page.getByRole('button', { name: 'Next', exact: true }).click();
@@ -291,13 +291,13 @@ test('Serbia delivery and free shipping threshold', async ({ page, isMobile }) =
     await page.goto('/product/test-product');
     await add.click();
     await page.goto('/checkout');
-    await expect.poll(async () => (await cart()).subTotal).toBe(5500);
+    await expect.poll(async () => (await cart()).subTotal).toBe(6600);
     await expect.poll(async () => (await cart()).shipping).toBe(0);
     await page.reload();
     await expect.poll(async () => (await cart()).shipping).toBe(0);
     if (isMobile) {
-        const summary = page.getByRole('button', { name: /^Order summary \(5\)/ });
-        await expect(summary).toContainText('5.500 RSD');
+        const summary = page.getByRole('button', { name: /^Order summary \(6\)/ });
+        await expect(summary).toContainText('6.600 RSD');
         await summary.click();
         await expect(page.locator('#summary-details')).toBeVisible();
         await expect(page.locator('#summary-details')).toContainText('Free');

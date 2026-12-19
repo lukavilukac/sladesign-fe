@@ -92,7 +92,7 @@ export const LangContent = {
             next: 'Sledeća slika'
         },
         productFacts: {
-            delivery: 'Dostava 500 RSD, besplatna od 5.000 RSD u Srbiji',
+            delivery: 'Dostava 500 RSD, besplatna od 6.000 RSD u Srbiji',
             payment: 'Plaćanje pouzećem, kada paket stigne'
         },
         returnsPossible: 'Ako vam proizvod ne odgovara, nudimo mogućnost povraćaja.',
@@ -160,7 +160,7 @@ export const LangContent = {
         },
         benefits: {
             label: 'Dostava, plaćanje i povraćaj',
-            delivery: { name: 'Dostava 500 RSD', description: 'Besplatna od 5.000 RSD u Srbiji.' },
+            delivery: { name: 'Dostava 500 RSD', description: 'Besplatna od 6.000 RSD u Srbiji.' },
             payment: { name: 'Plaćanje pouzećem', description: 'Plaćate kada paket stigne.' },
             handmade: { name: 'Ručni rad', description: 'Svaki detalj dizajnira i izrađuje Slavica.' },
             returnsTitle: 'Povraćaj',
@@ -272,7 +272,7 @@ export const LangContent = {
             next: 'Next image'
         },
         productFacts: {
-            delivery: 'Delivery 500 RSD, free from 5.000 RSD in Serbia',
+            delivery: 'Delivery 500 RSD, free from 6.000 RSD in Serbia',
             payment: 'Cash on delivery, when the package arrives'
         },
         returnsPossible: 'If the product does not suit you, we offer a return option.',
@@ -340,7 +340,7 @@ export const LangContent = {
         },
         benefits: {
             label: 'Delivery, payment and returns',
-            delivery: { name: 'Delivery 500 RSD', description: 'Free from 5.000 RSD in Serbia.' },
+            delivery: { name: 'Delivery 500 RSD', description: 'Free from 6.000 RSD in Serbia.' },
             payment: { name: 'Cash on delivery', description: 'You pay when the package arrives.' },
             handmade: { name: 'Handmade', description: 'Every detail is designed and made by Slavica.' },
             returnsTitle: 'Returns',

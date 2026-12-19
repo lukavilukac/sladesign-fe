@@ -3,7 +3,7 @@
 import {createContext, useEffect, useRef, useState} from 'react';
 import {countries} from "@/app/static/countries";
 
-export const FREE_SHIPPING_FROM = 5000;
+export const FREE_SHIPPING_FROM = 6000;
 
 const initState = {
     cart: null,

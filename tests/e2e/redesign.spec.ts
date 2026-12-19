@@ -32,7 +32,7 @@ test.describe('number of categories', () => {
                 const section = page.getByRole('region', { name: texts[locale].categories });
                 const tiles = section.getByRole('listitem');
                 await expect(tiles).toHaveCount(total);
-                for (const [width, layout, maxShare] of [[1440, expected.desktop, 0.26], [800, expected.tablet, 0.51], [390, phone, 1], [320, phone, 1]] as const) {
+                for (const [width, layout, maxShare] of [[1440, expected.desktop, 0.26], [800, expected.tablet, 0.51], [390, phone, 0.5], [320, phone, 0.5]] as const) {
                     await page.setViewportSize({ width, height: 900 });
                     const boxes = await tiles.evaluateAll(items => items.map(item => {
                         const { x, y, width } = item.getBoundingClientRect();
@@ -47,6 +47,10 @@ test.describe('number of categories', () => {
                         expect(Math.abs(left - right)).toBeLessThan(20); // a visible scrollbar shifts the center
                     }
                     for (const box of boxes) expect(box.width / width).toBeLessThanOrEqual(maxShare);
+                    // All pictures have one size, in the same shape as on the product cards.
+                    const shapes = await tiles.locator('a > span:first-child').evaluateAll(items => items.map(item => item.clientWidth / item.clientHeight));
+                    for (const shape of shapes) expect(Math.abs(shape - 4 / 5)).toBeLessThan(0.01);
+                    expect(Math.max(...boxes.map(box => box.width)) - Math.min(...boxes.map(box => box.width))).toBeLessThan(1);
                     if (width === 1440) { // the row fills the page, but a tile is at most a quarter of it
                         const columns = layout[0];
                         expect(Math.abs(boxes[0].width - Math.min((1216 - 24 * (columns - 1)) / columns, 286))).toBeLessThan(1);
@@ -267,21 +271,23 @@ for (const locale of locales) {
         await expect(dialog).toContainText('4.500 RSD');
     });
 
-    test(`${locale}: delivery is 500 RSD below 5.000 and free from 5.000`, async ({ page }) => {
+    test(`${locale}: delivery is 500 RSD below 6.000 and free from 6.000`, async ({ page }) => {
         const free = locale === 'sr' ? 'Besplatna' : 'Free';
-        await page.goto(t.simple);
+        await page.goto(t.product); // 1.100 with the first size
         await addButton(page, locale).click();
         await page.getByRole('button', { name: t.cart }).click();
         const dialog = page.getByRole('dialog');
         const increase = dialog.getByRole('button', { name: t.increase });
-        for (let i = 0; i < 6; i++) await increase.click();
-        await expect(dialog).toContainText(/100 RSD/); // 4.900 so far, 100 left
-        await expect(dialog).toContainText('5.400 RSD');
+        for (let i = 0; i < 4; i++) await increase.click();
+        await expect(dialog).toContainText(locale === 'sr' ? 'Još 500 RSD' : 'Only 500 RSD'); // 5.500 so far
+        await expect(dialog).toContainText('6.000 RSD');
         await expect(dialog.getByText(free, { exact: true })).toHaveCount(0);
         await increase.click();
         await expect(dialog.getByText(free, { exact: true })).toBeVisible();
+        await expect(dialog).toContainText('6.600 RSD');
+        await increase.click();
+        await increase.click();
         await expect(increase).toBeDisabled(); // at most 8 pieces, as before
-        await expect(dialog).toContainText('5.600 RSD');
     });
 
     test(`${locale}: the order form explains every wrong field and does not send`, async ({ page }) => {

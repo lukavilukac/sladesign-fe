@@ -121,7 +121,7 @@ Do not log customer contact/address information or commit credentials.
 Cart lines distinguish products by both ID and selected modifiers. Preserve
 modifier prices, quantities, subtotal calculations, the `cart` localStorage
 schema, and shipping behavior unless the task explicitly changes them.
-Current shipping logic includes free shipping to Serbia at a subtotal of 5000.
+Current shipping logic includes free shipping to Serbia at a subtotal of 6000.
 
 `DataProvider.tsx` currently disables TLS verification in two helpers. This is
 an existing issue, not a pattern to copy or extend. Keep unrelated user changes
