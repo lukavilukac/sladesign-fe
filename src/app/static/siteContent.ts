@@ -59,7 +59,7 @@ Javićemo vam se da dogovorimo vreme. Sačekajte naš poziv ili poruku pre dolas
 
 Plaćate gotovinom pri preuzimanju ili prenosom na račun pre dolaska. Broj računa dobijate kada se dogovorimo.
 
-Porudžbinu čuvamo 7 dana od dana poručivanja.
+Porudžbinu čuvamo 7 dana od dana poručivanja. Ako je do tada ne preuzmete, otkazujemo je i vraćamo novac ako ste ga uplatili.
 
 Pravo na odustanak od kupovine i pravo na reklamaciju imate i kada porudžbinu preuzmete lično. Rokovi koji teku od prijema ili isporuke tada se računaju od dana preuzimanja.
 
@@ -159,7 +159,7 @@ We will contact you to arrange the time. Please wait for our call or message bef
 
 You pay in cash at pickup or by bank transfer before you come. You get the account number when we arrange the time.
 
-We keep the order for 7 days from the day it was placed.
+We keep the order for 7 days from the day it was placed. If you do not pick it up by then, we cancel it and return the money if you have paid it.
 
 You can also cancel the purchase or make a complaint when you pick up the order yourself. The periods that start on receipt or delivery then start on the day of pickup.
 

@@ -30,6 +30,9 @@ export const submitForm = async (page: Page) => {
     await submit.click();
 };
 
+// Nothing is chosen for the customer. The address, the note, the total and the order button appear after this choice.
+export const chooseDelivery = (page: Page) => page.locator('form').getByRole('radio', { name: /^(Dostava na adresu|Delivery to your address)/ }).check();
+
 export const locales = ['sr', 'en'] as const;
 
 export const texts = {

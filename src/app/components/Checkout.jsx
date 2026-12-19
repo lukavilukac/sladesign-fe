@@ -52,7 +52,7 @@ const Checkout = ({ locale }) => {
     const formRef = useRef(null);
     const texts = getTexts(locale);
     const page = texts.checkoutPage;
-    const { isPickup, setIsPickup } = state;
+    const { deliveryMethod, setDeliveryMethod, isPickup } = state;
 
     useEffect(() => {
         if (emailChecked) formRef.current?.elements.phone_number.focus();
@@ -177,7 +177,7 @@ const Checkout = ({ locale }) => {
                 // The API sends emails before it responds; a short timeout would report a saved order as failed
                 await AxiosInstance.post('orders/create', {
                     ...values,
-                    delivery_method: isPickup ? 'pickup' : 'delivery',
+                    delivery_method: deliveryMethod,
                     ...(isPickup && { address: '', apartment: '', city: '', postal_code: '' })
                 }, { timeout: 60000 });
                 setOrderFailed(false);
@@ -294,7 +294,7 @@ const Checkout = ({ locale }) => {
                                         {...field('phone_number')}
                                         label={texts.phoneNumber}
                                         required
-                                        hint={isPickup ? page.pickup.phoneHint : page.phoneHint}
+                                        hint={page.phoneHint}
                                         type="tel"
                                         autoComplete="tel-national"
                                         prefix={severalCountries ? (
@@ -326,20 +326,21 @@ const Checkout = ({ locale }) => {
                                     <DeliveryOption
                                         {...page.delivery}
                                         price={deliveryPrice === 0 ? texts.cart.freeShipping : formatPrice(deliveryPrice)}
-                                        checked={!isPickup}
-                                        onChange={() => setIsPickup(false)}
+                                        checked={deliveryMethod === 'delivery'}
+                                        onChange={() => setDeliveryMethod('delivery')}
                                     />
                                     <DeliveryOption
                                         name={page.pickup.name}
                                         price={texts.cart.freePickup}
                                         description={`${pickupAddress}, ${page.pickup.when}`}
                                         checked={isPickup}
-                                        onChange={() => setIsPickup(true)}
+                                        onChange={() => setDeliveryMethod('pickup')}
                                     />
+                                    {!deliveryMethod && <p className="text-small text-muted">{page.chooseMethod}</p>}
                                     {isPickup && <p role="status" className="text-small">{page.pickup.arrange}</p>}
                                 </fieldset>
 
-                                {!isPickup && <section aria-labelledby="shipping-heading" className="flex flex-col gap-5">
+                                {deliveryMethod === 'delivery' && <section aria-labelledby="shipping-heading" className="flex flex-col gap-5">
                                     <h2 id="shipping-heading" className={heading}>{texts.shippingAddress}</h2>
                                     <CheckoutField {...field('address')} label={texts.address} required autoComplete="address-line1" />
                                     <CheckoutField {...field('apartment')} label={texts.apartment} optional={page.optional} autoComplete="address-line2" />
@@ -366,22 +367,25 @@ const Checkout = ({ locale }) => {
                                         <p className="text-small text-muted">{texts.country}: <span className="font-medium text-ink">{page.countryNames[countryName] ?? countryName}</span></p>
                                     )}
                                 </section>}
-                                <CheckoutField {...field('note')} label={page.note} optional={page.optional} hint={isPickup ? page.pickup.noteHint : page.noteHint} multiline rows={3} maxLength={NOTE_LENGTH} />
+                                {/* The total and the button come after the choice: the customer agrees to the delivery cost by choosing delivery */}
+                                {deliveryMethod && <>
+                                    <CheckoutField {...field('note')} label={page.note} optional={page.optional} hint={isPickup ? page.pickup.noteHint : page.noteHint} multiline rows={3} maxLength={NOTE_LENGTH} />
 
-                                <div className="flex flex-col gap-3.5 border-t border-line pt-6">
-                                    <p className="flex items-baseline justify-between gap-4 font-semibold">
-                                        <span className="text-lg">{isPickup ? texts.cart.total : page.totalWithDelivery}</span>
-                                        <span className="whitespace-nowrap text-xl">{formatPrice(total)}</span>
-                                    </p>
-                                    <p className="flex items-start gap-2.5 text-small">
-                                        <BanknotesIcon className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />
-                                        <span>{isPickup ? page.pickup.payment : texts.willBeCharged}</span>
-                                    </p>
-                                    <Button type="submit" size="lg" onMouseDown={keepFocus} className="w-full" busy={formik.isSubmitting}>
-                                        {formik.isSubmitting ? page.sending : texts.checkout}
-                                    </Button>
-                                    <TermsNote parts={isPickup ? page.pickup.orderTerms : page.orderTerms} href={termsLink} />
-                                </div>
+                                    <div className="flex flex-col gap-3.5 border-t border-line pt-6">
+                                        <p className="flex items-baseline justify-between gap-4 font-semibold">
+                                            <span className="text-lg">{isPickup ? texts.cart.total : page.totalWithDelivery}</span>
+                                            <span className="whitespace-nowrap text-xl">{formatPrice(total)}</span>
+                                        </p>
+                                        <p className="flex items-start gap-2.5 text-small">
+                                            <BanknotesIcon className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />
+                                            <span>{isPickup ? page.pickup.payment : texts.willBeCharged}</span>
+                                        </p>
+                                        <Button type="submit" size="lg" onMouseDown={keepFocus} className="w-full" busy={formik.isSubmitting}>
+                                            {formik.isSubmitting ? page.sending : texts.checkout}
+                                        </Button>
+                                        <TermsNote parts={isPickup ? page.pickup.orderTerms : page.orderTerms} href={termsLink} />
+                                    </div>
+                                </>}
                             </>}
                         </form>
                         <SummaryPanel locale={locale} countryName={countryName} />

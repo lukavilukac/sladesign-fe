@@ -28,7 +28,8 @@ const CartProvider = ({ children }) => {
 
     const [cart, setCart] = useState(initState.cart);
     const [isCartOpen, setIsCartOpen] = useState(false);
-    const [isPickup, setIsPickup] = useState(false); // Chosen at checkout: picked up in the shop, without delivery
+    const [deliveryMethod, setDeliveryMethod] = useState(null); // 'delivery' or 'pickup', only once the customer chooses it at checkout
+    const isPickup = deliveryMethod === 'pickup';
     // Adding from a card waits for the API, so every change starts from the latest cart, not from the one at click time.
     const latestCart = useRef(cart);
 
@@ -117,8 +118,9 @@ const CartProvider = ({ children }) => {
             value={{
                 cart,
                 isCartOpen,
+                deliveryMethod,
+                setDeliveryMethod,
                 isPickup,
-                setIsPickup,
                 openCart: () => setIsCartOpen(true),
                 closeCart: () => setIsCartOpen(false),
                 add,

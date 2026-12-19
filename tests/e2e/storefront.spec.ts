@@ -1,5 +1,5 @@
 import { catalog as fixtureCatalog } from '../fixtures/catalog.mjs';
-import { addButton, expect, locales, submitForm, readCart, test, texts } from './shop';
+import { addButton, chooseDelivery, expect, locales, submitForm, readCart, test, texts } from './shop';
 
 for (const locale of locales) {
     const t = texts[locale];
@@ -238,6 +238,7 @@ for (const locale of locales) {
             await page.locator('[name="email_address"]').fill('test@example.invalid');
             await submitForm(page);
             await expect(page.locator('[name="first_name"]')).toBeVisible();
+            await chooseDelivery(page);
             const values = { email_address: 'test@example.invalid', phone_number: '123456789', first_name: 'Test', last_name: 'Customer', address: 'Synthetic street 1', city: 'Test City', postal_code: '11000' };
             for (const [name, value] of Object.entries(values).filter(([name]) => name !== 'email_address')) await page.locator(`[name="${name}"]`).fill(value);
             if (orderFails) {
@@ -285,6 +286,7 @@ test('Serbia delivery and free shipping threshold', async ({ page, isMobile }) =
     await expect.poll(async () => (await cart()).shipping).toBe(550);
     await page.locator('[name="email_address"]').fill('test@example.invalid');
     await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await chooseDelivery(page);
     await expect(page.getByText('Country: Serbia')).toBeVisible();
     await expect(page.locator('[name="country_name"]')).toHaveCount(0);
     await page.goto('/product/test-product');
@@ -325,6 +327,7 @@ for (const locale of locales) {
             await page.locator('#email_address').press('Enter');
             await expect(page.getByRole('status')).toContainText(locale === 'sr' ? 'Vi ste već naručivali' : 'You have ordered before');
             await expect(page.locator('#first_name')).toHaveValue('Petar');
+            await chooseDelivery(page);
             await expect(page.locator('#city')).toHaveValue(hasShipping ? 'Beograd' : 'Novi Sad');
             await expect(page.locator('#address')).toHaveValue(hasShipping ? 'Nova 15' : 'Primer 12');
             await expect(page.locator('#apartment')).toHaveValue(hasShipping ? '' : '3');
@@ -421,6 +424,7 @@ test('an order that takes longer than the default API timeout still succeeds', a
     await page.goto('/checkout');
     await page.locator('#email_address').fill('test@example.invalid');
     await submitForm(page);
+    await chooseDelivery(page);
     const values = { phone_number: '123456789', first_name: 'Test', last_name: 'Customer', address: 'Synthetic street 1', city: 'Test City', postal_code: '11000' };
     for (const [name, value] of Object.entries(values)) await page.locator(`#${name}`).fill(value);
     await page.route('**/orders/create', async route => {

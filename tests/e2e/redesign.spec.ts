@@ -1,4 +1,4 @@
-import { addButton, expect, locales, submitForm, readCart, skipPageCache, test, texts } from './shop';
+import { addButton, chooseDelivery, expect, locales, submitForm, readCart, skipPageCache, test, texts } from './shop';
 import { localPhone } from '../../src/app/helpers/localPhone';
 import { sharedAnswers } from '../../src/app/helpers/sharedAnswers';
 
@@ -187,6 +187,7 @@ for (const locale of locales) {
         await submitForm(page);
         await expect(page.locator('#phone_number')).toHaveValue('');
         await expect(page.locator('#first_name')).toHaveValue(order.first_name);
+        await chooseDelivery(page);
         await submitForm(page);
         await expect(page.locator('#phone_number')).toHaveAttribute('aria-invalid', 'true');
         expect(sent).toHaveLength(0);
@@ -215,8 +216,13 @@ for (const locale of locales) {
         const delivery = page.getByRole('radio', { name: locale === 'sr' ? /^Dostava na adresu 550 RSD/ : /^Delivery to your address 550 RSD/ });
         const pickup = page.getByRole('radio', { name: locale === 'sr' ? /^Lično preuzimanje Besplatno Jovana Cvijića 39/ : /^Pickup Free Jovana Cvijića 39/ });
         const form = page.locator('form');
-        await expect(delivery).toBeChecked();
+        for (const option of [delivery, pickup]) await expect(option).not.toBeChecked(); // the customer chooses
+        await expect(form.getByText(locale === 'sr' ? 'Izaberite jedno da nastavite.' : 'Choose one to continue.')).toBeVisible();
+        for (const later of ['#address', '#note', 'button[type="submit"]']) await expect(form.locator(later)).toHaveCount(0);
         await expect(page.locator('#phone_number')).toBeFocused();
+        await page.keyboard.press('Enter'); // without the order button there is nothing to send
+        await expect(form.locator('[aria-invalid="true"]')).toHaveCount(0);
+        await pickup.scrollIntoViewIfNeeded();
         await page.waitForTimeout(250);
         await pickup.click({ delay: 300 }); // a slow click from the empty phone: its error must not move the option away
         await expect(pickup).toBeChecked();
@@ -270,6 +276,7 @@ for (const locale of locales) {
         await page.goto(t.checkout);
         await page.locator('#email_address').fill('test@example.invalid');
         await submitForm(page);
+        await chooseDelivery(page);
         for (const [name, value] of Object.entries(order)) await page.locator(`#${name}`).fill(value);
         const note = page.getByRole('textbox', { name: locale === 'sr' ? /^Napomena/ : /^Note/ });
         await expect(note).toHaveJSProperty('tagName', 'TEXTAREA');
@@ -412,6 +419,7 @@ for (const locale of locales) {
         await page.locator('#email_address').fill('test@example.invalid');
         await submitForm(page);
         await expect(page.locator('#phone_number')).toBeFocused();
+        await chooseDelivery(page);
         await submit.click({ delay: 300 }); // a slow click: the button must not move away meanwhile
         await expect(page.locator('form [aria-invalid="true"]')).toHaveCount(6);
         const messages = await page.locator('form [id$="-error"]').allInnerTexts();
@@ -435,6 +443,7 @@ for (const locale of locales) {
         const submit = page.locator('form button[type="submit"]');
         await page.locator('#email_address').fill('test@example.invalid');
         await submitForm(page);
+        await chooseDelivery(page);
         for (const [name, value] of Object.entries(order)) await page.locator(`#${name}`).fill(value);
         await submitForm(page);
         await expect(submit).toBeDisabled();
@@ -450,6 +459,7 @@ for (const locale of locales) {
         await page.goto(t.checkout);
         await page.locator('#email_address').fill('test@example.invalid');
         await submitForm(page);
+        await chooseDelivery(page);
         for (const [name, value] of Object.entries(order)) await page.locator(`#${name}`).fill(value);
         await submitForm(page);
         await expect(page.getByRole('dialog').getByText(t.emptyCart)).toBeVisible();

@@ -118,7 +118,8 @@ Do not silently repoint the API or assume a local backend exists.
 
 Preserve the checkout contract in `Checkout.jsx`, including `orders/create`,
 order line quantities, product IDs, modifier IDs, and `delivery_method`
-(`delivery` or `pickup`; pickup is free and sends no address). Do not submit real orders
+(`delivery` or `pickup`; pickup is free and sends no address). Neither is preselected:
+Serbian law requires the customer to agree to the delivery cost. Do not submit real orders
 as a smoke test; use mocked requests or a deliberately configured test backend.
 Do not log customer contact/address information or commit credentials.
 
