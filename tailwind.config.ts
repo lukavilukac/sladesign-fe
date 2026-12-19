@@ -21,7 +21,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['var(--font-inter)', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
-        display: ['var(--font-bodoni)', 'Didot', 'Bodoni 72', 'Georgia', 'serif'],
+        display: ['var(--font-bodoni)', 'Didot', '"Bodoni 72"', 'Georgia', 'serif'],
       },
       fontSize: {
         fine: ['0.875rem', '1.45'],

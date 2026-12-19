@@ -1,0 +1,54 @@
+import { readFileSync } from 'node:fs';
+import { test as base, expect, type Page } from '@playwright/test';
+import { apiResponse } from '../fixtures/catalog.mjs';
+
+// Blocks all external traffic. API reads and order writes are synthetic.
+export const test = base.extend({
+    page: async ({ page }, use) => {
+        await page.route('**/*', async route => {
+            const url = new URL(route.request().url());
+            if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return route.continue();
+            if (['app.sladesignshop.com', 'admin.sladesignshop.com'].includes(url.hostname) && url.pathname.startsWith('/api/')) {
+                if (url.pathname.endsWith('/customers/lookup')) return route.fulfill({ json: { exists: false, user: null, shipping: null } });
+                if (route.request().method() !== 'GET') return route.fulfill({ status: 200, json: { id: 'test-order' } });
+                return route.fulfill({ json: apiResponse(url.pathname, route.request().headers().locale) });
+            }
+            return route.abort();
+        });
+        await use(page);
+    }
+});
+
+export { expect };
+
+export const locales = ['sr', 'en'] as const;
+
+export const texts = {
+    sr: {
+        home: '/', product: '/proizvod/test-product', simple: '/proizvod/test-simple', category: '/kategorije/test-category', checkout: '/porudzbina', about: '/o-meni',
+        add: 'Dodaj u korpu', added: 'Dodato u korpu', cart: /^Korpa, proizvoda: \d+$/, catalog: 'Katalog', search: 'Pretraga', language: /^Izaberite jezik/,
+        remove: /^Izbaci/, increase: /^Povećaj količinu/, toCheckout: 'Nastavi na poručivanje', emptyCart: 'Vaša korpa je prazna',
+        productName: 'Test ukras', simpleName: 'Obican ukras', categoryName: 'Test kategorija',
+        categories: 'Kupujte po kategorijama', featured: 'Izdvajamo iz ponude', navigation: 'Glavna navigacija', footer: 'Podnožje'
+    },
+    en: {
+        home: '/home', product: '/product/test-product', simple: '/product/test-simple', category: '/categories/test-category', checkout: '/checkout', about: '/about',
+        add: 'Add to cart', added: 'Added to cart', cart: /^Cart, items: \d+$/, catalog: 'Catalog', search: 'Search', language: /^Choose language/,
+        remove: /^Remove/, increase: /^Increase quantity/, toCheckout: 'Continue to checkout', emptyCart: 'Your cart is empty',
+        productName: 'Test accessory', simpleName: 'Simple accessory', categoryName: 'Test category',
+        categories: 'Shop by category', featured: 'Featured products', navigation: 'Main navigation', footer: 'Footer'
+    }
+};
+
+export const readCart = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('cart') || '{}'));
+
+// For about two seconds after a click the button says that the product was added; it still works then.
+export const addButton = (page: Page, locale: 'sr' | 'en') => page.getByRole('button', {
+    name: new RegExp(`^(${texts[locale].add}|${texts[locale].added})$`)
+});
+
+// Pages made at build time are cached for a minute. The preview cookie makes the server build them again for this browser.
+export const skipPageCache = async (page: Page) => {
+    const { preview } = JSON.parse(readFileSync('.next-e2e/prerender-manifest.json', 'utf8'));
+    await page.context().addCookies([{ name: '__prerender_bypass', value: preview.previewModeId, url: 'http://127.0.0.1:3100' }]);
+};

@@ -15,7 +15,12 @@ export default defineConfig({
             command: 'npm run build && npm run start -- --hostname 127.0.0.1 --port 3100',
             url: 'http://127.0.0.1:3100',
             timeout: 180000,
-            env: { API_BASE_URL: 'http://127.0.0.1:4010/api', NEXT_DIST_DIR: '.next-e2e' }
+            env: {
+                API_BASE_URL: 'http://127.0.0.1:4010/api',
+                // Images too: the image resizer of the test server must not read production files.
+                NEXT_PUBLIC_ASSET_BASE_URL: 'http://127.0.0.1:4010',
+                NEXT_DIST_DIR: '.next-e2e'
+            }
         }
     ],
     projects: [

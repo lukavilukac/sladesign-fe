@@ -5,7 +5,7 @@ const sumModifiers = (modifiers) => Object.values(modifiers)
 
 export function toCartProduct(product) {
     const basePrice = Number(product.basePrice ?? product.price ?? 0);
-    const modifierGroups = (product.modifier_groups ?? []).map(group => ({
+    const modifierGroups = (product.modifier_groups ?? []).filter(group => group.modifiers?.length > 0).map(group => ({
         ...group,
         modifiers: [...group.modifiers].sort((a, b) => Number(a.price || 0) - Number(b.price || 0))
     }));

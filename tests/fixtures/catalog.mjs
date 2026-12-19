@@ -1,4 +1,4 @@
-const picture = { id: 1, name: 'Test image', alt: 'Test accessory', path: '/storage/test-image.svg', thumbnail_path: '/storage/test-image.svg' };
+const picture = { id: 1, name: 'Test image', alt: 'Test accessory', path: '/storage/test-image.png', thumbnail_path: '/storage/test-image.png' };
 export function catalog(locale = 'sr') {
     const product = {
         id: 9001, slug: 'test-product', name: locale === 'en' ? 'Test accessory' : 'Test ukras',
@@ -12,12 +12,33 @@ export function catalog(locale = 'sr') {
             { id: 101, value: 'Small', description: '', price: '100' }
         ] }]
     };
-    const category = { id: 8001, slug: 'test-category', name: locale === 'en' ? 'Test category' : 'Test kategorija', category_image: picture };
-    return { product, category };
+    const simpleProduct = {
+        ...product, id: 9002, slug: 'test-simple', name: locale === 'en' ? 'Simple accessory' : 'Obican ukras',
+        price: '700', product_images: [picture], modifier_groups: []
+    };
+    const category = { id: 8001, slug: 'test-category', name: locale === 'en' ? 'Test category' : 'Test kategorija', description: locale === 'en' ? 'Test category description.' : 'Opis test kategorije.', category_image: picture };
+    return { product, simpleProduct, category };
 }
 
-export function apiResponse(path, locale) {
-    const { product, category } = catalog(locale);
+// Category 3 has no image and category 4 has a long name, as can happen in the admin.
+export function categoryList(locale, count) {
+    const { category } = catalog(locale);
+    const longName = locale === 'en' ? 'Very long category name with supercalifragilistic hairbands' : 'Veoma dugačak naziv kategorije sa najprefinjenijim ukrasima';
+
+    return Array.from({ length: count }, (_, index) => index === 0 ? category : {
+        ...category,
+        id: category.id + index,
+        slug: `${category.slug}-${index + 1}`,
+        name: index === 3 ? longName : `${category.name} ${index + 1}`,
+        category_image: index === 2 ? null : category.category_image
+    });
+}
+
+// The real API returns product lists without modifier_groups and product_images.
+const listed = ({ modifier_groups: _groups, product_images: _images, ...product }) => product;
+
+export function apiResponse(path, locale, categoryCount = 5) {
+    const { product, simpleProduct, category } = catalog(locale);
     if (path.endsWith('/missing')) return null;
     if (path === '/api/products/find-by-slug/test-modifiers') {
         return {
@@ -31,17 +52,13 @@ export function apiResponse(path, locale) {
             }]
         };
     }
-    if (path === '/api/categories') return Array.from({ length: 5 }, (_, index) => index === 0 ? category : {
-        ...category,
-        id: category.id + index,
-        slug: `${category.slug}-${index + 1}`,
-        name: `${category.name} ${index + 1}`
-    });
-    if (path === '/api/products' || path.startsWith('/api/products/get-by-category-slug/')) return [product];
+    if (path === '/api/categories') return categoryList(locale, categoryCount);
+    if (path === '/api/products' || path.startsWith('/api/products/get-by-category-slug/')) return [listed(product), listed(simpleProduct)];
+    if (path === '/api/products/find-by-slug/test-simple') return simpleProduct;
     if (path.startsWith('/api/products/find-by-slug/')) return product;
     if (path === '/api/products-and-categories') return [
-        { ...product, thumbnail_path: '/storage/test-image.svg', type: locale === 'en' ? 'product' : 'proizvod' },
-        { ...category, thumbnail_path: '/storage/test-image.svg', type: locale === 'en' ? 'category' : 'kategorija' }
+        { ...product, thumbnail_path: '/storage/test-image.png', type: locale === 'en' ? 'product' : 'proizvod' },
+        { ...category, thumbnail_path: '/storage/test-image.png', type: locale === 'en' ? 'category' : 'kategorija' }
     ];
     return null;
 }

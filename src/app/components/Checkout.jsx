@@ -14,6 +14,9 @@ import { formatPrice } from '@/app/helpers/formatPrice';
 import { getTermsLink, getTexts } from '@/app/Lang/LangHelper';
 import { countries } from '@/app/static/countries';
 
+// Pressing a submit button must not blur the current field: its error message would push the button away before the click ends.
+const keepFocus = (event) => event.preventDefault();
+
 const severalCountries = countries.length > 1;
 const heading = 'font-display text-section font-medium';
 
@@ -265,7 +268,7 @@ const Checkout = ({ locale }) => {
                                     </p>
                                 )}
                                 {!emailChecked && <>
-                                    <Button type="submit" size="lg" className="w-full" busy={busy}>
+                                    <Button type="submit" size="lg" onMouseDown={keepFocus} className="w-full" busy={busy}>
                                         {busy ? texts.customerLookup.loading : texts.customerLookup.next}
                                     </Button>
                                     <TermsNote parts={page.emailTerms} href={termsLink} />
@@ -344,7 +347,7 @@ const Checkout = ({ locale }) => {
                                         <BanknotesIcon className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />
                                         <span>{texts.willBeCharged}</span>
                                     </p>
-                                    <Button type="submit" size="lg" className="w-full" busy={formik.isSubmitting}>
+                                    <Button type="submit" size="lg" onMouseDown={keepFocus} className="w-full" busy={formik.isSubmitting}>
                                         {formik.isSubmitting ? page.sending : texts.checkout}
                                     </Button>
                                     <TermsNote parts={page.orderTerms} href={termsLink} />

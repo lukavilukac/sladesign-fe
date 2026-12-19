@@ -150,6 +150,24 @@ export const LangContent = {
             error: 'Pretraga trenutno ne radi.',
             retry: 'Pokušaj ponovo'
         },
+        hero: {
+            welcome: 'Dobrodošli u',
+            phrase: '...gde se moda i ljubav spajaju. Pronađite svoj jedinstveni modni detalj s nama.',
+            imageAlt: 'Devojčica sa cvetnom trakom za kosu'
+        },
+        benefits: {
+            label: 'Dostava, plaćanje i povraćaj',
+            delivery: { name: 'Dostava 500 RSD', description: 'Besplatna od 5.000 RSD u Srbiji.' },
+            payment: { name: 'Plaćanje pouzećem', description: 'Plaćate kada paket stigne.' },
+            handmade: { name: 'Ručni rad', description: 'Svaki detalj dizajnira i izrađuje Slavica.' },
+            returnsTitle: 'Povraćaj',
+            longWarranty: { name: 'Garantovan kvalitet', description: 'Proizvodi dolaze sa dugoročnom garancijom.' },
+            naturalMaterials: { name: 'Prirodna elegancija', description: 'Koristimo isključivo prirodne materijale.' }
+        },
+        footer: {
+            label: 'Podnožje',
+            terms: 'Uslovi korišćenja'
+        },
         aboutPage: {
             imgText1: 'Kreacija sa dušom biohemičara.',
             imgText2: 'Moda sa srcem, za život sa stilom...',
@@ -308,6 +326,24 @@ export const LangContent = {
             noResults: 'No results. Try another word.',
             error: 'Search is not working at the moment.',
             retry: 'Try again'
+        },
+        hero: {
+            welcome: 'Welcome to',
+            phrase: '...where fashion and love come together. Find your unique fashion detail with us.',
+            imageAlt: 'Girl with a floral headband'
+        },
+        benefits: {
+            label: 'Delivery, payment and returns',
+            delivery: { name: 'Delivery 500 RSD', description: 'Free from 5.000 RSD in Serbia.' },
+            payment: { name: 'Cash on delivery', description: 'You pay when the package arrives.' },
+            handmade: { name: 'Handmade', description: 'Every detail is designed and made by Slavica.' },
+            returnsTitle: 'Returns',
+            longWarranty: { name: 'Guaranteed quality', description: 'Products come with a long-term warranty.' },
+            naturalMaterials: { name: 'Natural elegance', description: 'We use only natural materials.' }
+        },
+        footer: {
+            label: 'Footer',
+            terms: 'Terms of use'
         },
         aboutPage: {
             imgText1: 'Creation with the soul of a biochemist.',
