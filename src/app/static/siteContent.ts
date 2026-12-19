@@ -47,6 +47,8 @@ Ako izaberete dostavu, plaćate pouzećem, kada paket stigne.
 
 Za sada šaljemo samo na adrese u Srbiji, preko službe Post Express. Rok isporuke je od 1 do 5 radnih dana od porudžbine.
 
+Kada pošaljemo paket, na vaš email stižu broj pošiljke i uputstvo kako da je pratite na [sajtu Pošte Srbije](https://www.posta.rs/lat/alati/pracenje-posiljke.aspx).
+
 Dostava je 550 RSD bez obzira na težinu paketa, a besplatna je za porudžbine od 6.000 RSD. Cene službe možete da pogledate u [cenovniku Post Expressa](http://www.postexpress.rs/struktura/lat/cenovnik/cenovnik-unutrasnji-saobracaj.asp).
 
 ## Lično preuzimanje
@@ -59,13 +61,15 @@ Plaćate gotovinom pri preuzimanju ili prenosom na račun pre dolaska. Broj rač
 
 Porudžbinu čuvamo 7 dana od dana poručivanja.
 
+Pravo na odustanak od kupovine i pravo na reklamaciju imate i kada porudžbinu preuzmete lično. Rokovi koji teku od prijema ili isporuke tada se računaju od dana preuzimanja.
+
 ## Odustanak od kupovine i povraćaj
 
 Od kupovine možete da odustanete u roku od 14 dana od dana kada ste primili proizvod, bez navođenja razloga. Ako proizvodi iz iste porudžbine stižu odvojeno, rok se računa od prijema poslednjeg.
 
 Pre isteka tog roka pošaljite izjavu o odustanku na sladesignns@gmail.com. Možete da iskoristite obrazac sa dna ove strane ili da nam to jasno napišete svojim rečima.
 
-Proizvod pošaljite nazad najkasnije 14 dana od dana kada ste poslali izjavu. Trošak slanja nazad plaćate vi.
+Proizvod pošaljite nazad, ili ga po dogovoru donesite na adresu Jovana Cvijića 39, Novi Sad, najkasnije 14 dana od dana kada ste poslali izjavu. Trošak slanja nazad plaćate vi.
 
 Proizvod treba da bude nekorišćen i u originalnom pakovanju. Možete da ga pogledate i probate kao u prodavnici. Ako je korišćen više od toga, odgovarate za umanjenu vrednost proizvoda.
 
@@ -77,7 +81,7 @@ Novac vraćamo na isti način na koji ste platili, ili na drugi način ako se sa
 
 ## Zamena
 
-Proizvod možete da zamenite ako željeni proizvod imamo na lageru. Pišite nam na sladesignns@gmail.com pre nego što pošaljete paket, da se dogovorimo.
+Proizvod možete da zamenite ako željeni proizvod imamo na lageru. Pišite nam na sladesignns@gmail.com pre nego što ga pošaljete ili donesete, da se dogovorimo.
 
 ## Proizvodi po meri
 
@@ -99,7 +103,7 @@ Ako niste zadovoljni odgovorom na reklamaciju, spor možete da rešavate i vansu
 
 ## Vaši podaci
 
-Za porudžbinu nam trebaju ime i prezime, email i telefon, a za dostavu i adresa. Koristimo ih da pripremimo i isporučimo porudžbinu, da vam pošaljemo potvrdu i da rešimo povraćaj ili reklamaciju. Podatke za dostavu dajemo službi koja nosi paket.
+Za porudžbinu nam trebaju ime i prezime, email i telefon, a za dostavu i adresa. Koristimo ih da pripremimo i isporučimo porudžbinu, da vam pošaljemo potvrdu i broj pošiljke, da dogovorimo lično preuzimanje i da rešimo povraćaj ili reklamaciju. Podatke za dostavu dajemo službi koja nosi paket.
 
 Na početku poručivanja upisujete email. Proveravamo da li je sa njim već poručivano i, ako jeste, popunjavamo ime, prezime i adresu iz prethodne porudžbine. Telefon uvek upisujete ponovo. Pre slanja možete sve da ispravite.
 
@@ -143,6 +147,8 @@ If you choose delivery, you pay in cash when the package arrives.
 
 For now we deliver only to addresses in Serbia, with Post Express. Delivery takes 1 to 5 working days from the order.
 
+When we send the package, we email you the shipment number and instructions for tracking it on the [Serbian post office website](https://www.posta.rs/eng/alati/pracenje-posiljke.aspx).
+
 Delivery costs 550 RSD regardless of the weight of the package and is free for orders from 6.000 RSD. You can see the courier’s own prices in the [Post Express price list](http://www.postexpress.rs/struktura/lat/cenovnik/cenovnik-unutrasnji-saobracaj.asp) (in Serbian).
 
 ## Pickup
@@ -155,13 +161,15 @@ You pay in cash at pickup or by bank transfer before you come. You get the accou
 
 We keep the order for 7 days from the day it was placed.
 
+You can also cancel the purchase or make a complaint when you pick up the order yourself. The periods that start on receipt or delivery then start on the day of pickup.
+
 ## Cancelling a purchase and returns
 
 You can cancel a purchase within 14 days of the day you received the product, without giving a reason. If products from one order arrive separately, the period starts when the last one arrives.
 
 Before the period ends, send a cancellation statement to sladesignns@gmail.com. You can use the form at the bottom of this page or tell us clearly in your own words.
 
-Send the product back no later than 14 days after you sent the statement. You pay the return postage.
+Send the product back, or bring it by arrangement to Jovana Cvijića 39, Novi Sad, no later than 14 days after you sent the statement. You pay the return postage.
 
 The product should be unused and in its original packaging. You may look at it and try it on as you would in a shop. If it has been used more than that, you are responsible for its reduced value.
 
@@ -173,7 +181,7 @@ We refund you the same way you paid, or in another way if you expressly agree, f
 
 ## Exchanges
 
-You can exchange a product if the one you want is in stock. Write to us at sladesignns@gmail.com before you send the package, so that we can arrange it.
+You can exchange a product if the one you want is in stock. Write to us at sladesignns@gmail.com before you send or bring it, so that we can arrange it.
 
 ## Made-to-order products
 
@@ -195,7 +203,7 @@ If you are not satisfied with our answer to a complaint, you can also resolve th
 
 ## Your data
 
-For an order we need your name, email and phone number, and for delivery also your address. We use them to prepare and deliver the order, to send you the confirmation and to handle a return or a complaint. We give the delivery details to the service that carries the package.
+For an order we need your name, email and phone number, and for delivery also your address. We use them to prepare and deliver the order, to send you the confirmation and the shipment number, to arrange a pickup and to handle a return or a complaint. We give the delivery details to the service that carries the package.
 
 At the start of checkout you enter your email. We check whether it has been used for an order before and, if so, fill in the name and the address from the previous order. You always enter the phone number again. You can correct everything before you send the order.
 

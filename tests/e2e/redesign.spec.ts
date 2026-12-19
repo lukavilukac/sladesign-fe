@@ -425,6 +425,9 @@ for (const locale of locales) {
         await expect(page.getByRole('main')).toContainText(locale === 'sr' ? 'u roku od 14 dana od dana kada ste primili' : 'within 14 days of the day you received');
         expect(await page.locator('body').innerText()).not.toMatch(/##|\]\(/);
         await expect(page.getByRole('main').getByRole('link', { name: /Post Express/ })).toHaveAttribute('href', /^http:\/\/www\.postexpress\.rs\/.+cenovnik/);
+        await expect(page.getByRole('main').getByRole('link', { name: locale === 'sr' ? 'sajtu Pošte Srbije' : 'Serbian post office website' }))
+            .toHaveAttribute('href', `https://www.posta.rs/${locale === 'sr' ? 'lat' : 'eng'}/alati/pracenje-posiljke.aspx`);
+        await expect(page.getByRole('main')).toContainText(locale === 'sr' ? 'tada se računaju od dana preuzimanja' : 'then start on the day of pickup');
     });
 
     test(`${locale}: nothing overflows a 320px screen`, async ({ page }) => {
