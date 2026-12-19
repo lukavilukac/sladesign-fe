@@ -7,3 +7,8 @@ export function assetUrl(path: string): string {
 
     return new URL('/' + path.replace(/^\//, ''), assetBaseUrl).href;
 }
+
+// next/image refuses hosts that next.config.js does not list, so such images are shown as they are.
+export function canOptimize(url: string): boolean {
+    return url.startsWith('/') || ['/storage/', '/images/'].some(folder => url.startsWith(new URL(folder, assetBaseUrl).href));
+}

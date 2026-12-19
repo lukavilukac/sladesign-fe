@@ -1,11 +1,12 @@
-import { assetUrl } from '@/app/helpers/assetUrl';
+import Image from 'next/image';
+import { assetUrl, canOptimize } from '@/app/helpers/assetUrl';
 
 // Fills its parent, which must be positioned and have a size. Renders nothing when the admin has no image.
-const ShopImage = ({ image, alt = '', className = '' }) => {
-    const path = image?.path ?? image?.thumbnail_path;
-    if (!path) return null;
+const ShopImage = ({ image, alt = '', sizes, priority = false, className = '' }) => {
+    const src = assetUrl(image?.path ?? image?.thumbnail_path);
+    if (!src) return null;
 
-    return <img src={assetUrl(path)} alt={alt} loading="lazy" className={`absolute inset-0 h-full w-full object-cover ${className}`} />;
+    return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} unoptimized={!canOptimize(src)} className={`object-cover ${className}`} />;
 };
 
 export default ShopImage;
