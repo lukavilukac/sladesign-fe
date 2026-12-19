@@ -1,54 +1,28 @@
-import {
-    getAboutPageImgText1,
-    getAboutPageImgText2,
-    getAboutPageP1,
-    getAboutPageP2,
-    getAboutPageP3
-} from "../Lang/LangHelper";
+import ShopImage from '@/app/components/ShopImage';
+import { getTexts } from '@/app/Lang/LangHelper';
 
-const About = ({locale}) => {
+const About = ({ locale }) => {
+    const texts = getTexts(locale).aboutPage;
+
     return (
-        <div className="bg-white py-24 sm:py-32">
-            <div className="mx-auto max-w-7xl px-6 lg:px-8">
-                <div className="mx-auto grid max-w-2xl grid-cols-1 items-start gap-x-8 gap-y-16 sm:gap-y-24 lg:mx-0 lg:max-w-none lg:grid-cols-2">
-                    <div className="lg:pr-4 relative overflow-hidden rounded-3xl bg-gray-900 shadow-2xl">
-                        <div className="absolute inset-0 bg-gray-900 opacity-20" />
-                        <img
-                            className="h-auto w-full object-cover shadow-lg opacity-50"
-                            src="https://admin.sladesignshop.com/images/front/about/slavica-babic.jpg"
-                            alt="Slavica Babic - Sla Design"
-                        />
-                        {/* Moved part for mobile */}
-                        <div className="absolute inset-0 hidden lg:flex flex-col justify-center items-center text-center">
-                            <h1 className="text-white text-4xl font-bold opacity-60">SLA Design</h1>
-                            <p className="mt-2 text-white text-xl opacity-60">{getAboutPageImgText1(locale)}</p>
-                        </div>
-                        {/* Original part */}
-                        <div className="absolute bottom-4 right-4">
-                            <p className="text-white text-l italic p-3">{getAboutPageImgText2(locale)}</p>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div className="text-base leading-7 text-gray-700 lg:max-w-lg">
-                            <h1 className="font-semibold leading-7 text-pink-400 text-3xl">SLA Design</h1>
-                            <div className="max-w-xl mt-10">
-                                <p className="mt-6">
-                                    {getAboutPageP1(locale)}
-                                </p>
-                                <p className="mt-8">
-                                    {getAboutPageP2(locale)}
-                                </p>
-                                <p className="mt-8">
-                                    {getAboutPageP3(locale)}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+        <main className="mx-auto grid max-w-site items-start gap-8 px-4 pb-12 pt-6 lg:grid-cols-2 lg:gap-16 lg:px-6 lg:pb-18 lg:pt-12">
+            <figure className="flex flex-col gap-3">
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-blush-deep">
+                    <ShopImage image={{ path: '/images/front/about/slavica-babic.jpg' }} alt="Slavica Babic - Sla Design" sizes="(min-width: 1024px) 50vw, 100vw" priority />
                 </div>
+                <figcaption className="text-small italic text-muted">{texts.imgText2}</figcaption>
+            </figure>
+            <div className="flex max-w-xl flex-col gap-5 leading-relaxed">
+                <div className="flex flex-col gap-1.5">
+                    <h1 className="font-display text-title-sm font-medium lg:text-title">SLA Design</h1>
+                    <p className="text-lg text-muted">{texts.imgText1}</p>
+                </div>
+                <p>{texts.p1}</p>
+                <p>{texts.p2}</p>
+                <p>{texts.p3}</p>
             </div>
-        </div>
-    )
-}
+        </main>
+    );
+};
 
 export default About;

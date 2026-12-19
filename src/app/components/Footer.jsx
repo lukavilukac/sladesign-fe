@@ -1,33 +1,39 @@
-import {getRightsReserved} from "@/app/Lang/LangHelper";
+import { getAbout, getTermsLink, getTexts } from '@/app/Lang/LangHelper';
+import { contact } from '@/app/static/siteContent';
 
-const Footer = async ({navigation, locale}) =>  {
+const item = 'inline-flex min-h-11 items-center gap-1.5 px-3 text-small font-medium text-muted hover:bg-blush hover:text-ink';
+
+const Footer = ({ navigation, locale }) => {
+    const texts = getTexts(locale).footer;
+    const termsLink = getTermsLink(locale);
 
     return (
-        <footer className="bg-white">
-            <div className="mx-auto max-w-7xl overflow-hidden px-6 py-20 sm:py-24 lg:px-8">
-                <nav className="sm:flex sm:justify-center sm:space-x-12" aria-label="Footer">
-                    {navigation.main.map((item) => (
-                        <div key={item.name} className="pb-6 sm:pb-0">
-                            <a href={item.href} className="block text-sm leading-6 text-gray-600 hover:text-gray-900 text-center sm:inline-block">
-                                {item.name}
-                            </a>
-                        </div>
-                    ))}
-                </nav>
-                <div className="mt-10 flex justify-center space-x-10">
-                    {navigation.social.map((item) => (
-                        <a key={item.name} href={item.href} className="text-gray-400 hover:text-gray-500">
-                            <span className="sr-only">{item.name}</span>
-                            <item.icon className="h-6 w-6" aria-hidden="true" />
+        <footer className="mx-auto flex max-w-site flex-col items-center gap-2.5 px-4 pb-11 pt-9 lg:px-6">
+            <nav aria-label={texts.label} className="flex flex-wrap justify-center gap-1">
+                <div className="flex flex-wrap justify-center gap-1">
+                    <a href={locale === 'en' ? '/about' : '/o-meni'} className={item}>{getAbout(locale)}</a>
+                    {termsLink && <a href={termsLink} className={item}>{texts.terms}</a>}
+                </div>
+                <div className="flex flex-wrap justify-center gap-1">
+                    {navigation.social.map(({ name, href, icon: Icon }) => (
+                        <a key={name} href={href} className={item}>
+                            <Icon className="h-5 w-5" aria-hidden="true" />
+                            {name}
                         </a>
                     ))}
                 </div>
-                <p className="mt-10 text-center text-xs leading-5 text-gray-500">
-                    &copy; 2024 Sla Design, {getRightsReserved(locale)}
+            </nav>
+            {(contact.email || contact.phone) && (
+                <p className="flex flex-wrap justify-center gap-1">
+                    {contact.email && <a href={`mailto:${contact.email}`} className={item}>{contact.email}</a>}
+                    {contact.phone && <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className={item}>{contact.phone}</a>}
                 </p>
-            </div>
+            )}
+            <p className="text-center text-fine text-muted">
+                &copy; {new Date().getFullYear()} Sla Design. {getTexts(locale).rightsReserved}
+            </p>
         </footer>
-    )
-}
+    );
+};
 
 export default Footer;

@@ -1,51 +1,34 @@
-import {getLandingPhrase, getWelcomeMessage} from "@/app/Lang/LangHelper";
+import Button from '@/app/components/Button';
+import ShopImage from '@/app/components/ShopImage';
+import { getCategoriesAnchor, getTexts } from '@/app/Lang/LangHelper';
 
+const Landing = ({ locale, hasCategories }) => {
+    const texts = getTexts(locale).hero;
 
-const Landing = ({locale}) => {
-
-    return <div className="flex flex-col border-b border-gray-200 lg:border-0">
-        <div className="relative">
-            <div
-                aria-hidden="true"
-                className="absolute hidden h-full w-1/2 bg-gray-100 lg:block"
-            />
-
-            <div className="relative">
-                <div aria-hidden="true" className="absolute hidden h-full w-1/2 bg-gray-100 lg:block" />
-                <div className="relative bg-gray-100 lg:bg-transparent">
-                    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:grid lg:grid-cols-2 lg:px-8">
-                        <div className="mx-auto max-w-2xl py-24 lg:max-w-none lg:py-64">
-                            <div className="lg:pr-16">
-                                <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl xl:text-6xl">
-                                    {getWelcomeMessage(locale)} <span className="text-rose-300">SLA</span>
-                                    design!
-                                </h1>
-                                <p className="mt-4 text-xl text-gray-600">
-                                    {getLandingPhrase(locale)}
-                                </p>
-                                {/*<div className="mt-6">
-                                    <a
-                                        href="#"
-                                        className="inline-block rounded-md border border-transparent bg-indigo-600 px-8 py-3 font-medium text-white hover:bg-indigo-700"
-                                    >
-                                        Shop Productivity
-                                    </a>
-                                </div>*/}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="h-48 w-full sm:h-64 lg:absolute lg:right-0 lg:top-0 lg:h-full lg:w-1/2">
-                    <img
-                        src="https://admin.sladesignshop.com/images/front/homepage/lana-model.jpg"
-                        alt={locale === 'en' ? 'Flower broch, head band' : 'Cvetni Bros, trakica za glavu'}
-                        className="h-full w-full object-cover object-center"
-                    />
-                </div>
+    return (
+        <section className="bg-powder lg:grid lg:min-h-[32.5rem] lg:grid-cols-2">
+            <div className="flex flex-col justify-center gap-3.5 px-4 pb-7 pt-8 lg:items-start lg:gap-5 lg:py-12 lg:pl-[max(1.5rem,calc((100vw_-_76rem)_/_2))] lg:pr-6">
+                <h1 className="font-display text-hero-sm font-medium tracking-[-0.01em] lg:text-[3.25rem] lg:leading-[1.08] xl:text-hero">
+                    {texts.welcome} <span className="whitespace-nowrap">Sla Design</span>
+                </h1>
+                <p className="max-w-[30rem] text-pretty text-[1.0625rem] leading-normal text-lead lg:text-xl lg:leading-normal">{texts.phrase}</p>
+                {hasCategories && (
+                    <Button size="lg" href={`#${getCategoriesAnchor(locale)}`} className="lg:mt-2 lg:min-h-[3.375rem] lg:px-7">
+                        {getTexts(locale).browseCategories}
+                    </Button>
+                )}
             </div>
-
-        </div>
-    </div>
-}
+            <div className="relative h-[21.25rem] md:h-[28rem] lg:h-auto">
+                <ShopImage
+                    image={{ path: '/images/front/homepage/lana-model.jpg' }}
+                    alt={texts.imageAlt}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    priority
+                    className="object-[50%_18%] lg:object-[50%_22%]"
+                />
+            </div>
+        </section>
+    );
+};
 
 export default Landing;

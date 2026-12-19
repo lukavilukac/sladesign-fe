@@ -17,21 +17,12 @@ export default async function Page() {
 
     return (
         <RootLayoutSrb>
-            <div className="bg-white">
-
-                <main>
-                    {/* Hero section */}
-                    <Landing locale={locale} />
-
-                    <ShopByCategory categories={data.categories} locale={locale} />
-
-                    <Stimilation locale={locale} />
-
-                    <TrendingProducts products={data.products} productHref={data.productHref} locale={locale}/>
-
-                </main>
-
-            </div>
+            <main>
+                <Landing locale={locale} hasCategories={data.categories.length > 0} />
+                <ShopByCategory categories={data.categories} locale={locale} />
+                <TrendingProducts products={data.products} productHref={data.productHref} locale={locale} />
+                <Stimilation locale={locale} />
+            </main>
         </RootLayoutSrb>
     );
 }
