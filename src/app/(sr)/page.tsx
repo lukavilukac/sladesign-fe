@@ -1,9 +1,7 @@
-
-import Landing from './components/Landing';
-import ShopByCategory from './components/ShopByCategory';
+import Landing from '@/app/components/Landing';
+import ShopByCategory from '@/app/components/ShopByCategory';
 import Stimilation from "@/app/components/Stimilation";
 import TrendingProducts from "@/app/components/TrendingProducts";
-import RootLayoutSrb from "@/app/layoutsrb";
 import {getDataForLayout} from "@/app/api/DataProvider";
 
 export const metadata = {
@@ -16,13 +14,11 @@ export default async function Page() {
     const data = await getDataForLayout(locale);
 
     return (
-        <RootLayoutSrb>
-            <main>
-                <Landing locale={locale} hasCategories={data.categories.length > 0} />
-                <ShopByCategory categories={data.categories} locale={locale} />
-                <TrendingProducts products={data.products} productHref={data.productHref} locale={locale} />
-                <Stimilation locale={locale} />
-            </main>
-        </RootLayoutSrb>
+        <main>
+            <Landing locale={locale} hasCategories={data.categories.length > 0} />
+            <ShopByCategory categories={data.categories} locale={locale} />
+            <TrendingProducts products={data.products} productHref={data.productHref} locale={locale} />
+            <Stimilation locale={locale} />
+        </main>
     );
 }

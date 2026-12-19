@@ -1,6 +1,5 @@
 import { assetUrl } from '@/app/helpers/assetUrl';
 import Product from "@/app/components/Product";
-import RootLayoutEng from "@/app/layouteng";
 import {getDataForProductPage} from "@/app/api/DataProvider";
 import {Metadata} from "next";
 
@@ -21,9 +20,7 @@ const page = async ({ params }: { params: Promise<{ slug: string }> }) => {
 
   const data = await getDataForProductPage(await params, locale);
 
-  return <RootLayoutEng>
-    <Product product={data.product} locale={locale} />
-  </RootLayoutEng>
+  return <Product product={data.product} locale={locale} />;
 }
 
 export default page;

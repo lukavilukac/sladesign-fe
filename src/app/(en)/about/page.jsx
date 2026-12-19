@@ -1,5 +1,4 @@
-import About from "../components/About";
-import RootLayoutEng from "../layouteng";
+import About from "@/app/components/About";
 
 export const metadata = {
     title: "About",
@@ -9,9 +8,7 @@ export const metadata = {
 const page = async () => {
     const locale = 'en';
 
-    return <RootLayoutEng>
-        <About locale={locale} />
-    </RootLayoutEng>
+    return <About locale={locale} />;
 }
 
 export default page;

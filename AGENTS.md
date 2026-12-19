@@ -57,10 +57,13 @@ other projects and do not remove volumes or stop unrelated containers.
 
 ## Structure and routing
 
-- `src/app/layout.tsx`: root metadata, toast container, and cart provider.
-- `src/app/layoutsrb.tsx` and `layouteng.tsx`: manually composed language
-  wrappers providing navigation and footer; these are not special Next.js
-  layout filenames.
+- `src/app/(sr)/` and `src/app/(en)/`: the pages of each language. The folder
+  names are route groups and do not appear in URLs. Each has its own root
+  `layout.tsx` with metadata.
+- `src/app/components/ShopDocument.tsx`: the `<html>` frame shared by both
+  layouts: fonts, cart provider, navigation, and footer.
+- `src/app/static/siteContent.ts`: owner texts (contact, return terms, terms of
+  use, confirmed claims). Empty values are hidden on the site.
 - `src/app/components/`: shared storefront and checkout components.
 - `src/app/api/AxiosInstance.tsx`: shared Axios client.
 - `src/app/api/DataProvider.tsx`: server-side catalog/navigation data helpers.
@@ -78,6 +81,7 @@ Preserve the paired routes and update both language variants when relevant:
 | `/kategorije/[slug]` | `/categories/[slug]` |
 | `/proizvod/[slug]` | `/product/[slug]` |
 | `/porudzbina` | `/checkout` |
+| `/uslovi-koriscenja` | `/terms` |
 | `/o-meni` | `/about` |
 
 Keep shared behavior in shared components/helpers rather than duplicating it

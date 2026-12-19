@@ -1,5 +1,4 @@
-import RootLayoutSrb from "../layoutsrb";
-import About from "../components/About";
+import About from "@/app/components/About";
 
 export const metadata = {
     title: "O Meni",
@@ -9,9 +8,7 @@ export const metadata = {
 const page = async () => {
     const locale = 'sr';
 
-    return <RootLayoutSrb>
-        <About locale={locale} />
-    </RootLayoutSrb>
+    return <About locale={locale} />;
 }
 
 export default page;
