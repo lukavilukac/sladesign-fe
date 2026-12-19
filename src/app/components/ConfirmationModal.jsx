@@ -1,86 +1,55 @@
-import {Fragment, useContext} from 'react'
-import { Dialog, Transition } from '@headlessui/react'
-import { CheckIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline'
-import {CartContext} from "../context/CartContext";
-import {getOrderErrorTitle, getOrderErrorDescription, getOrderErrorButton, getConfirmationDescription, getConfirmationPageButton, getConfirmationTitle} from "../Lang/LangHelper";
+import { useContext } from 'react';
+import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
+import { CheckIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import Button from '@/app/components/Button';
+import { CartContext } from '@/app/context/CartContext';
+import {
+    getConfirmationDescription,
+    getConfirmationPageButton,
+    getConfirmationTitle,
+    getHomeLink,
+    getOrderErrorButton,
+    getOrderErrorDescription,
+    getOrderErrorTitle
+} from '@/app/Lang/LangHelper';
 
-const ConfirmationModal = ({setOpen, open, locale, failed = false}) => {
-
-
-    const state = useContext(CartContext);
+const ConfirmationModal = ({ setOpen, open, locale, failed = false }) => {
+    const { destroy } = useContext(CartContext);
+    const Icon = failed ? ExclamationTriangleIcon : CheckIcon;
 
     const handleClose = () => {
         if (failed) { // Keep the cart and the form so the customer can try again
             setOpen(false);
             return;
         }
-        state.destroy();
+        destroy();
         setOpen(false);
-        window.location.href = locale === 'sr' ? '/' : '/home';
-    }
+        window.location.href = getHomeLink(locale);
+    };
 
     return (
-        <Transition.Root show={open} as={Fragment} appear>
-            <Dialog as="div" className="relative z-10" onClose={() => {}} >
-                <Transition.Child
-                    as={Fragment}
-                    enter="ease-out duration-300"
-                    enterFrom="opacity-0"
-                    enterTo="opacity-100"
-                    leave="ease-in duration-200"
-                    leaveFrom="opacity-100"
-                    leaveTo="opacity-0"
-                >
-                    <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-                </Transition.Child>
-
-                <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
-                    <div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                            enterTo="opacity-100 translate-y-0 sm:scale-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                            leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                        >
-                            <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-sm sm:p-6">
-                                <div>
-                                    <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${failed ? 'bg-red-100' : 'bg-green-100'}`}>
-                                        {failed ? (
-                                            <ExclamationTriangleIcon className="h-6 w-6 text-red-600" aria-hidden="true" />
-                                        ) : (
-                                            <CheckIcon className="h-6 w-6 text-green-600" aria-hidden="true" />
-                                        )}
-                                    </div>
-                                    <div className="mt-3 text-center sm:mt-5">
-                                        <Dialog.Title as="h3" className="text-base font-semibold leading-6 text-gray-900">
-                                            {failed ? getOrderErrorTitle(locale) : getConfirmationTitle(locale)}
-                                        </Dialog.Title>
-                                        <div className="mt-2">
-                                            <p className="text-sm text-gray-500">
-                                                {failed ? getOrderErrorDescription(locale) : getConfirmationDescription(locale)}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="mt-5 sm:mt-6">
-                                    <button
-                                        type="button"
-                                        className="inline-flex w-full justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                                        onClick={handleClose}
-                                    >
-                                        {failed ? getOrderErrorButton(locale) : getConfirmationPageButton(locale)}
-                                    </button>
-                                </div>
-                            </Dialog.Panel>
-                        </Transition.Child>
-                    </div>
+        <Dialog open={open} onClose={() => {}} className="relative z-50">
+            <DialogBackdrop className="fixed inset-0 bg-ink/60" />
+            <div className="fixed inset-0 overflow-y-auto">
+                <div className="flex min-h-full items-center justify-center p-4">
+                    <DialogPanel className="flex w-full max-w-md flex-col items-center gap-3 bg-white px-7 pb-7 pt-8 text-center">
+                        <span className={`flex h-14 w-14 items-center justify-center rounded-full ${failed ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}`}>
+                            <Icon className="h-7 w-7 stroke-2" aria-hidden="true" />
+                        </span>
+                        <DialogTitle className="mt-1 font-display text-section font-medium">
+                            {failed ? getOrderErrorTitle(locale) : getConfirmationTitle(locale)}
+                        </DialogTitle>
+                        <p className="mb-2 text-muted">
+                            {failed ? getOrderErrorDescription(locale) : getConfirmationDescription(locale)}
+                        </p>
+                        <Button size="md" className="w-full" onClick={handleClose}>
+                            {failed ? getOrderErrorButton(locale) : getConfirmationPageButton(locale)}
+                        </Button>
+                    </DialogPanel>
                 </div>
-            </Dialog>
-        </Transition.Root>
-    )
-}
+            </div>
+        </Dialog>
+    );
+};
 
 export default ConfirmationModal;

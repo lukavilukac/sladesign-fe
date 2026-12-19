@@ -1,6 +1,6 @@
 import {LangContent} from "@/app/Lang/LangContent";
 import {Locale} from "@/app/interfaces/locale";
-import {returnTerms} from "@/app/static/siteContent";
+import {returnTerms, termsOfUse} from "@/app/static/siteContent";
 
 export const getFooterNavigationData = (locale: Locale) => {
     return LangContent[locale].footerNavigation;
@@ -217,4 +217,10 @@ export const getProductCount = (locale: Locale, count: number) => {
 
 export const getReturnTerms = (locale: Locale) => {
     return returnTerms[locale] || LangContent[locale].returnsPossible;
+}
+
+
+// Empty while the terms are not written: no links then, and the page itself is a 404.
+export const getTermsLink = (locale: Locale) => {
+    return termsOfUse[locale].trim() ? LangContent[locale].termsLink : '';
 }

@@ -1,33 +1,30 @@
 'use client'
+
+import { useContext, useEffect, useRef, useState } from 'react';
+import { BanknotesIcon, CheckIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import { useFormik } from 'formik';
+import { object, string } from 'yup';
+import AxiosInstance from '@/app/api/AxiosInstance';
+import Button from '@/app/components/Button';
+import CheckoutField, { control } from '@/app/components/CheckoutField';
+import { SummaryBar, SummaryPanel } from '@/app/components/CheckoutSummary';
+import ConfirmationModal from '@/app/components/ConfirmationModal';
+import { CartContext } from '@/app/context/CartContext';
 import { formatPrice } from '@/app/helpers/formatPrice';
-import { assetUrl } from '@/app/helpers/assetUrl';
+import { getTermsLink, getTexts } from '@/app/Lang/LangHelper';
+import { countries } from '@/app/static/countries';
 
-import {Fragment, useContext, useEffect, useRef, useState} from 'react'
-import { ChevronUpIcon } from '@heroicons/react/20/solid'
-import { Popover, Transition } from '@headlessui/react'
-import {CartContext} from "../context/CartContext";
-import ConfirmationModal from "./ConfirmationModal";
-import {
-    getQuantity,
-    getOrderSummary,
-    getOrderTotal,
-    getShipping,
-    getSubtotal,
-    getContactInformation,
-    getEmailAddress,
-    getPhoneNumber,
-    getCountry,
-    getFirstName,
-    getLastName,
-    getShippingAddress, getAddress, getApartment, getCity, getPostalCode, getWillBeCharged, getCheckout, getInvalidField
-} from "../Lang/LangHelper";
-import { object, string } from "yup";
-import { useFormik } from "formik";
-import AxiosInstance from "../api/AxiosInstance";
-import { LangContent } from '../Lang/LangContent';
-import {countries} from "../static/countries";
-const Checkout = ({locale}) => {
+const severalCountries = countries.length > 1;
+const heading = 'font-display text-section font-medium';
 
+// Shown only once the terms are written, see static/siteContent.ts
+const TermsNote = ({ parts, href }) => href && (
+    <p className="text-fine text-muted">
+        {parts[0]} <a href={href} className="font-medium text-ink underline underline-offset-4 hover:text-ink-hover">{parts[1]}</a>.
+    </p>
+);
+
+const Checkout = ({ locale }) => {
     const state = useContext(CartContext);
     const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
     const [orderFailed, setOrderFailed] = useState(false);
@@ -36,19 +33,16 @@ const Checkout = ({locale}) => {
     const [lookupPending, setLookupPending] = useState(false);
     const [lookupError, setLookupError] = useState('');
     const lookupInFlight = useRef(false);
-    const detailsRef = useRef(null);
-    const lookupText = LangContent[locale].customerLookup;
+    const formRef = useRef(null);
+    const texts = getTexts(locale);
+    const page = texts.checkoutPage;
 
     useEffect(() => {
-        if (emailChecked) detailsRef.current?.focus();
+        if (emailChecked) formRef.current?.elements.phone_number.focus();
     }, [emailChecked]);
 
-    const updateShippingByCountry = (countryName) => {
-        state.recalculateShippingPrice(countryName);
-    }
-
     // Define the Yup schema for form validation
-    let checkoutSchema = object({
+    const checkoutSchema = object({
         email_address: string().required().email(),
         phone_number: string().required(),
         first_name: string().required().min(2),
@@ -114,10 +108,11 @@ const Checkout = ({locale}) => {
                     }
                     const user = data.exists ? data.user : {};
                     const shipping = data.exists ? (data.shipping ?? user) : {};
-                    const countryName = shipping.country ?? 'Serbia';
-                    const country = countries.find(item => item.name === countryName);
+                    // A country the shop no longer delivers to falls back to Serbia.
+                    const country = countries.find(item => item.name === shipping.country) ?? countries[0];
+                    const countryName = country.name;
                     let phone = shipping.phone_number ?? user.phone_number ?? '';
-                    let countryCode = country?.phone ?? '381';
+                    let countryCode = country.phone;
                     const internationalPhone = phone.replace(/[\s()-]/g, '').replace(/^00/, '+');
                     if (internationalPhone.startsWith('+')) {
                         const phoneCountry = [...countries].sort((a, b) => b.phone.length - a.phone.length)
@@ -141,19 +136,21 @@ const Checkout = ({locale}) => {
                         city: shipping.city ?? '',
                         postal_code: shipping.postal_code ?? ''
                     } });
-                    updateShippingByCountry(countryName);
                     setReturningCustomer(data.exists);
                     setEmailChecked(true);
                 } catch (error) {
-                    setLookupError(error.response?.status === 429 ? lookupText.rateLimit : lookupText.error);
+                    setLookupError(error.response?.status === 429 ? texts.customerLookup.rateLimit : texts.customerLookup.error);
                 } finally {
                     lookupInFlight.current = false;
                     setLookupPending(false);
                 }
                 return;
             }
+            if (state.cart.order_lines.length === 0) { // The customer may have removed everything in the meantime
+                state.openCart();
+                return;
+            }
             values.price = state.cart.subTotal;
-            //state.cart.order_lines handle if it is empty
             values.order_lines = state.cart.order_lines.map((orderLine) => {
 
                 const price = Number(orderLine.price) + calculateModifierPriceForOrderLine(orderLine);
@@ -185,8 +182,15 @@ const Checkout = ({locale}) => {
     // Use useEffect to update formik values when initialFormValues change
     useEffect(() => {
         formik.setValues(initialFormValues);
-        state.recalculateShippingPrice("Serbia");
     }, []);
+
+    useEffect(() => {
+        state.recalculateShippingPrice(formik.values.country_name);
+    }, [state.cart.subTotal, formik.values.country_name]);
+
+    useEffect(() => {
+        if (formik.submitCount > 0 && !formik.isSubmitting) formRef.current?.querySelector('[aria-invalid="true"]')?.focus();
+    }, [formik.submitCount, formik.isSubmitting]);
 
     useEffect(() => {
         // Code to parse URL parameters and update initialFormValues
@@ -216,425 +220,143 @@ const Checkout = ({locale}) => {
         }));
     }, []);
 
+    const countryName = formik.values.country_name;
+    const busy = lookupPending || formik.isSubmitting;
+    const termsLink = getTermsLink(locale);
+    const total = state.cart.subTotal + state.getShippingPrice(countryName);
+    const field = (name) => ({ formik, name, error: page.errors[name] });
+
     return (
         <>
             {/* Unmounted on close: an interrupted closing animation could leave the dialog blocking the page */}
-            {openConfirmationModal && <ConfirmationModal setOpen={setOpenConfirmationModal} open locale={locale} failed={orderFailed}/>}
-            <div className="bg-white">
-                <main className="relative mx-auto grid max-w-7xl grid-cols-1 gap-x-16 lg:grid-cols-2 lg:px-8 xl:gap-x-48">
-                    <h1 className="sr-only">Order information</h1>
-                    <section
-                        aria-labelledby="summary-heading"
-                        className="bg-gray-50 px-4 pb-10 pt-16 sm:px-6 lg:col-start-2 lg:row-start-1 lg:bg-transparent lg:px-0 lg:pb-16"
-                    >
-                        <div className="mx-auto max-w-lg lg:max-w-none">
-                            <h2 id="summary-heading" className="text-lg font-medium text-gray-900">
-                                {getOrderSummary(locale)}
-                            </h2>
-
-                            <ul role="list" className="divide-y divide-gray-200 text-sm font-medium text-gray-900">
-                                {state.cart.order_lines.map((product) => (
-                                    <li key={`${product.id}-${JSON.stringify(product.modifiers)}`} className="flex items-start space-x-4 py-6">
-                                        <img
-                                            src={assetUrl(product.product_image.path)}
-                                            alt={product.product_image.alt}
-                                            className="h-20 w-20 flex-none rounded-md object-cover object-center"
-                                        />
-                                        <div className="flex-auto space-y-1">
-                                            <h3>{product.name}</h3>
-                                            <p className="text-gray-500">{getQuantity(locale) + ' ' + product.quantity}</p>
-
-                                            <ul>
-                                                {product.modifiers && Object.entries(product.modifiers).map(([key, modifier]) => (
-                                                    <li className={'text-gray-500'} key={key}>{modifier.value} {modifier.description}</li>
-                                                ))}
-                                            </ul>
-
-                                        </div>
-                                        <p className="flex-none text-base font-medium">{formatPrice(state.getOrderLinePrice(product))}</p>
-                                    </li>
-                                ))}
-                            </ul>
-
-                            <dl className="space-y-6 border-t border-gray-200 pt-6 text-sm font-medium text-gray-900 block">
-                                <div className="flex items-center justify-between">
-                                    <dt className="text-gray-600">{getSubtotal(locale)}</dt>
-                                    <dd>{formatPrice(state.cart.subTotal)}</dd>
-                                </div>
-
-                                <div className="flex items-center justify-between">
-                                    <dt className="text-gray-600">{getShipping(locale)}</dt>
-                                    <dd>{formatPrice(state.cart.shipping)}</dd>
-                                </div>
-
-
-                                <div className="flex items-center justify-between border-t border-gray-200 pt-6">
-                                    <dt className="text-base">{getOrderTotal(locale)}</dt>
-                                    <dd className="text-base">{formatPrice(state.cart.subTotal + state.cart.shipping)}</dd>
-                                </div>
-                            </dl>
-
-                            <Popover className="fixed inset-x-0 bottom-0 flex flex-col-reverse text-sm font-medium text-gray-900 lg:hidden">
-                                <div className="relative z-10 border-t border-gray-200 bg-white px-4 sm:px-6">
-                                    <div className="mx-auto max-w-lg">
-                                        <Popover.Button className="flex w-full items-center py-6 font-medium">
-                                            <span className="mr-auto text-base">{getOrderTotal(locale)}</span>
-                                            <span className="mr-2 text-base">{formatPrice(state.cart.subTotal + state.cart.shipping)}</span>
-                                            <ChevronUpIcon className="h-5 w-5 text-gray-500" aria-hidden="true" />
-                                        </Popover.Button>
+            {openConfirmationModal && <ConfirmationModal setOpen={setOpenConfirmationModal} open locale={locale} failed={orderFailed} />}
+            <main>
+                <SummaryBar locale={locale} countryName={countryName} />
+                <div className="mx-auto flex max-w-site flex-col gap-6 px-4 pb-10 pt-6 lg:gap-8 lg:px-6 lg:pb-18 lg:pt-9">
+                    <h1 className="font-display text-title-sm font-medium lg:text-title">{page.title}</h1>
+                    <div className="lg:flex lg:items-start lg:gap-12 xl:gap-20">
+                        <form ref={formRef} noValidate onSubmit={formik.handleSubmit} className="mx-auto flex min-w-0 max-w-xl flex-auto flex-col gap-8 lg:mx-0 lg:max-w-none lg:gap-9">
+                            <section aria-label={emailChecked ? undefined : page.contact} aria-labelledby={emailChecked ? 'contact-heading' : undefined} className="flex flex-col gap-5">
+                                {emailChecked && (
+                                    <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                                        <h2 id="contact-heading" className={heading}>{page.contact}</h2>
+                                        <p className="text-fine text-muted">{page.requiredFields[0]} <span className="text-danger">*</span> {page.requiredFields[1]}</p>
                                     </div>
-                                </div>
-
-                                <Transition.Root as={Fragment}>
-                                    <div>
-                                        <Transition.Child
-                                            as={Fragment}
-                                            enter="transition-opacity ease-linear duration-300"
-                                            enterFrom="opacity-0"
-                                            enterTo="opacity-100"
-                                            leave="transition-opacity ease-linear duration-300"
-                                            leaveFrom="opacity-100"
-                                            leaveTo="opacity-0"
-                                        >
-                                            <Popover.Overlay className="fixed inset-0 bg-black bg-opacity-25" />
-                                        </Transition.Child>
-
-                                        <Transition.Child
-                                            as={Fragment}
-                                            enter="transition ease-in-out duration-300 transform"
-                                            enterFrom="translate-y-full"
-                                            enterTo="translate-y-0"
-                                            leave="transition ease-in-out duration-300 transform"
-                                            leaveFrom="translate-y-0"
-                                            leaveTo="translate-y-full"
-                                        >
-                                            <Popover.Panel className="relative bg-white px-4 py-6 sm:px-6">
-                                                <dl className="mx-auto max-w-lg space-y-6">
-                                                    <div className="flex items-center justify-between">
-                                                        <dt className="text-gray-600">{getSubtotal(locale)}</dt>
-                                                        <dd>{formatPrice(state.cart.subTotal)}</dd>
-                                                    </div>
-
-                                                    <div className="flex items-center justify-between">
-                                                        <dt className="text-gray-600">{getShipping(locale)}</dt>
-                                                        <dd>{formatPrice(state.cart.shipping)}</dd>
-                                                    </div>
-                                                </dl>
-                                            </Popover.Panel>
-                                        </Transition.Child>
-                                    </div>
-                                </Transition.Root>
-                            </Popover>
-                        </div>
-                    </section>
-
-                    <form noValidate onSubmit={formik.handleSubmit} className="px-4 pb-36 pt-16 sm:px-6 lg:col-start-1 lg:row-start-1 lg:px-0 lg:pb-16">
-                        <div className="mx-auto max-w-lg lg:max-w-none">
-                            <section aria-labelledby="contact-info-heading">
-                                <h2 id="contact-info-heading" className="text-lg font-medium text-gray-900">
-                                    {getContactInformation(locale)}
-                                </h2>
-
-                                <div className="mt-6">
-                                    <label htmlFor="email_address" className="block text-sm font-medium text-gray-700">
-                                        {getEmailAddress(locale)} *
-                                    </label>
-                                    <div className="mt-1">
-                                        <input
-                                            type="email"
-                                            id="email_address"
-                                            name="email_address"
-                                            autoComplete="email"
-                                            value={formik.values.email_address}
-                                            disabled={lookupPending || formik.isSubmitting}
-                                            aria-invalid={Boolean(formik.touched.email_address && formik.errors.email_address)}
-                                            className={`block w-full rounded-md ${
-                                                (formik.touched.email_address && formik.errors.email_address) ? 'border-red-500' : 'border-gray-300'
-                                            } shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm`}
-                                            onChange={(e) => {
-                                                formik.handleChange(e);
-                                                setEmailChecked(false);
-                                                setReturningCustomer(false);
-                                                setLookupError('');
-                                            }}
-                                            onBlur={formik.handleBlur}
-                                        />
-                                        {formik.touched.email_address && formik.errors.email_address && (
-                                            <div className="text-red-500 text-sm">{getInvalidField(locale)}</div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                {lookupError && <p role="alert" className="mt-4 text-sm text-red-600">{lookupError}</p>}
-                                {!emailChecked && (
-                                    <button type="submit" disabled={lookupPending || formik.isSubmitting}
-                                        className="mt-6 w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 sm:w-auto">
-                                        {lookupPending ? lookupText.loading : lookupText.next}
-                                    </button>
                                 )}
+                                <CheckoutField
+                                    {...field('email_address')}
+                                    label={texts.emailAddress}
+                                    required
+                                    hint={emailChecked ? undefined : page.emailHint}
+                                    type="email"
+                                    autoComplete="email"
+                                    disabled={busy}
+                                    onChange={(e) => {
+                                        formik.handleChange(e);
+                                        setEmailChecked(false);
+                                        setReturningCustomer(false);
+                                        setLookupError('');
+                                    }}
+                                />
+                                {lookupError && (
+                                    <p role="alert" className="flex items-start gap-2.5 border border-danger bg-danger-soft px-3.5 py-3 text-small text-danger">
+                                        <ExclamationTriangleIcon className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />
+                                        <span>{lookupError}</span>
+                                    </p>
+                                )}
+                                {!emailChecked && <>
+                                    <Button type="submit" size="lg" className="w-full" busy={busy}>
+                                        {busy ? texts.customerLookup.loading : texts.customerLookup.next}
+                                    </Button>
+                                    <TermsNote parts={page.emailTerms} href={termsLink} />
+                                </>}
                                 {emailChecked && returningCustomer && (
-                                    <p className="mt-6 rounded-lg border border-indigo-100 border-l-4 border-l-indigo-400 bg-indigo-50 px-4 py-3 text-sm leading-6 text-indigo-900" role="status">
-                                        {lookupText.returning}
+                                    <p role="status" className="flex items-start gap-2.5 border border-blush-deep bg-blush px-3.5 py-3 text-small">
+                                        <CheckIcon className="mt-0.5 h-5 w-5 flex-none stroke-2 text-success" aria-hidden="true" />
+                                        <span>{texts.customerLookup.returning}</span>
                                     </p>
                                 )}
                                 {emailChecked && <>
-                                <div className="mt-6">
-                                    <label htmlFor="phone_number" className="block text-sm font-medium leading-6 text-gray-900">
-                                        {getPhoneNumber(locale)}
-                                    </label>
-
-                                    <div className="grid grid-cols-3 gap-4">
-                                        {/* Country Code Field */}
-                                        <div>
-                                            <label htmlFor="country_code" className="sr-only">
-                                                {getCountry(locale)}
-                                            </label>
+                                    <CheckoutField
+                                        {...field('phone_number')}
+                                        label={texts.phoneNumber}
+                                        required
+                                        type="tel"
+                                        autoComplete="tel-national"
+                                        prefix={severalCountries ? (
                                             <select
-                                                id="country_code"
                                                 name="country_code"
-                                                autoComplete="country-code"
+                                                aria-label={page.countryCode}
+                                                autoComplete="tel-country-code"
                                                 value={formik.values.country_code}
                                                 onChange={formik.handleChange}
                                                 onBlur={formik.handleBlur}
-                                                className="h-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                                                className={`${control} !w-28 flex-none border-1.5 border-field focus:border-ink`}
                                             >
-                                                {countries.map(country => (
-                                                    <option key={country.phone} value={country.phone}>{country.code}</option>
-                                                ))}
+                                                {countries.map(country => <option key={country.phone} value={country.phone}>+{country.phone}</option>)}
                                             </select>
-                                        </div>
-
-                                        {/* Phone Number Field */}
-                                        <div className="col-span-2 relative rounded-md shadow-sm">
-                                            <input
-                                                type="text"
-                                                name="phone_number"
-                                                id="phone_number"
-                                                ref={detailsRef}
-                                                value={formik.values.phone_number}
-                                                onChange={(e) => {
-                                                    formik.handleChange(e);
-                                                }}
-                                                onBlur={formik.handleBlur}
-                                                className={`block w-full rounded-md ${
-                                                    (formik.touched.phone_number && formik.errors.phone_number) ? 'border-red-500' : 'border-gray-300'
-                                                } shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm`}
-                                                placeholder="69 1111111"
-                                            />
-                                        </div>
-                                        {formik.touched.phone_number && formik.errors.phone_number && (
-                                            <div className="text-red-500 text-sm">{getInvalidField(locale)}</div>
+                                        ) : (
+                                            <span className="flex h-12 flex-none items-center border border-blush-deep bg-blush px-3">+{formik.values.country_code}</span>
                                         )}
+                                    />
+                                    <div className="grid grid-cols-2 items-start gap-3 lg:gap-4">
+                                        <CheckoutField {...field('first_name')} label={texts.firstName} required autoComplete="given-name" />
+                                        <CheckoutField {...field('last_name')} label={texts.lastName} required autoComplete="family-name" />
                                     </div>
-                                </div>
-
-
-                                <div className="mt-6">
-                                    <label htmlFor="first_name" className="block text-sm font-medium text-gray-700">
-                                        {getFirstName(locale)} *
-                                    </label>
-                                    <div className="mt-1">
-                                        <input
-                                            type="text"
-                                            id="first_name"
-                                            name="first_name"
-                                            value={formik.values.first_name}
-                                            autoComplete="first_name"
-                                            className={`block w-full rounded-md ${
-                                                (formik.touched.first_name && formik.errors.first_name) ? 'border-red-500' : 'border-gray-300'
-                                            } shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm`}
-                                            onChange={(e) => {
-                                                formik.handleChange(e);
-                                            }}
-                                            onBlur={formik.handleBlur}
-                                        />
-                                        {formik.touched.first_name && formik.errors.first_name && (
-                                            <div className="text-red-500 text-sm">{getInvalidField(locale)}</div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="mt-6">
-                                    <label htmlFor="last_name" className="block text-sm font-medium text-gray-700">
-                                        {getLastName(locale)} *
-                                    </label>
-                                    <div className="mt-1">
-                                        <input
-                                            type="text"
-                                            id="last_name"
-                                            name="last_name"
-                                            value={formik.values.last_name}
-                                            autoComplete="last_name"
-                                            className={`block w-full rounded-md ${
-                                                (formik.touched.last_name && formik.errors.last_name) ? 'border-red-500' : 'border-gray-300'
-                                            } shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm`}
-                                            onChange={(e) => {
-                                                formik.handleChange(e);
-                                            }}
-                                            onBlur={formik.handleBlur}
-                                        />
-                                        {formik.touched.last_name && formik.errors.last_name && (
-                                            <div className="text-red-500 text-sm">{getInvalidField(locale)}</div>
-                                        )}
-                                    </div>
-                                </div>
                                 </>}
                             </section>
 
                             {emailChecked && <>
-                            <section aria-labelledby="shipping-heading" className="mt-10">
-                                <h2 id="shipping-heading" className="text-lg font-medium text-gray-900">
-                                    {getShippingAddress(locale)}
-                                </h2>
-
-                                <div className="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
-
-                                    <div className="sm:col-span-3">
-                                        <label htmlFor="address" className="block text-sm font-medium text-gray-700">
-                                            {getAddress(locale)} *
-                                        </label>
-                                        <div className="mt-1">
-                                            <input
-                                                type="text"
-                                                id="address"
-                                                name="address"
-                                                value={formik.values.address}
-                                                autoComplete="street-address"
-                                                className={`block w-full rounded-md ${
-                                                    (formik.touched.address && formik.errors.address) ? 'border-red-500' : 'border-gray-300'
-                                                } shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm`}
-                                                onChange={(e) => {
-                                                    formik.handleChange(e);
-                                                }}
-                                                onBlur={formik.handleBlur}
-                                            />
-                                            {formik.touched.address && formik.errors.address && (
-                                                <div className="text-red-500 text-sm">{getInvalidField(locale)}</div>
-                                            )}
-                                        </div>
+                                <section aria-labelledby="shipping-heading" className="flex flex-col gap-5">
+                                    <h2 id="shipping-heading" className={heading}>{texts.shippingAddress}</h2>
+                                    <CheckoutField {...field('address')} label={texts.address} required autoComplete="address-line1" />
+                                    <CheckoutField {...field('apartment')} label={texts.apartment} optional={page.optional} autoComplete="address-line2" />
+                                    <div className="grid grid-cols-2 items-start gap-3 lg:gap-4">
+                                        <CheckoutField {...field('city')} label={texts.city} required autoComplete="address-level2" />
+                                        <CheckoutField {...field('postal_code')} label={texts.postalCode} required autoComplete="postal-code" />
                                     </div>
-
-                                    <div className="sm:col-span-3">
-                                        <label htmlFor="apartment" className="block text-sm font-medium text-gray-700">
-                                            {getApartment(locale)}
-                                        </label>
-                                        <div className="mt-1">
-                                            <input
-                                                type="text"
-                                                id="apartment"
-                                                name="apartment"
-                                                value={formik.values.apartment}
-                                                className={`block w-full rounded-md ${
-                                                    (formik.touched.apartment && formik.errors.apartment) ? 'border-red-500' : 'border-gray-300'
-                                                } shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm`}
-                                                onChange={(e) => {
-                                                    formik.handleChange(e);
-                                                }}
-                                                onBlur={formik.handleBlur}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label htmlFor="country_name" className="block text-sm font-medium text-gray-700">
-                                            {getCountry(locale)}
-                                        </label>
-                                        <div className="mt-1">
+                                    {severalCountries ? (
+                                        <div className="flex flex-col gap-1.5">
+                                            <label htmlFor="country_name" className="text-small font-semibold">{texts.country}</label>
                                             <select
                                                 id="country_name"
                                                 name="country_name"
                                                 autoComplete="country-name"
-                                                value={formik.values.country_name}  // Set the value using formik.values.country_name
-                                                onChange={(e) => {
-                                                    formik.handleChange(e);
-                                                    formik.setFieldValue('country_name', e.target.value);// Update country_name in formik state
-                                                    updateShippingByCountry(e.target.value)
-                                                }}
+                                                value={countryName}
+                                                onChange={formik.handleChange}
                                                 onBlur={formik.handleBlur}
-                                                className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                                                className={`${control} border-1.5 border-field focus:border-ink`}
                                             >
-                                                {countries.map(country => (
-                                                    <option key={country.phone} value={country.name}>{country.name}</option>
-                                                ))}
+                                                {countries.map(country => <option key={country.phone} value={country.name}>{page.countryNames[country.name] ?? country.name}</option>)}
                                             </select>
                                         </div>
-                                    </div>
+                                    ) : (
+                                        <p className="text-small text-muted">{texts.country}: <span className="font-medium text-ink">{page.countryNames[countryName] ?? countryName}</span></p>
+                                    )}
+                                </section>
 
-                                    <div>
-                                        <label htmlFor="city" className="block text-sm font-medium text-gray-700">
-                                            {getCity(locale)} *
-                                        </label>
-                                        <div className="mt-1">
-                                            <input
-                                                type="text"
-                                                id="city"
-                                                name="city"
-                                                value={formik.values.city}
-                                                autoComplete="address-level2"
-                                                className={`block w-full rounded-md ${
-                                                    (formik.touched.city && formik.errors.city) ? 'border-red-500' : 'border-gray-300'
-                                                } shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm`}
-                                                onChange={(e) => {
-                                                    formik.handleChange(e);
-                                                }}
-                                                onBlur={formik.handleBlur}
-                                            />
-                                            {formik.touched.city && formik.errors.city && (
-                                                <div className="text-red-500 text-sm">{getInvalidField(locale)}</div>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label htmlFor="postal_code" className="block text-sm font-medium text-gray-700">
-                                            {getPostalCode(locale)} *
-                                        </label>
-                                        <div className="mt-1">
-                                            <input
-                                                type="text"
-                                                id="postal_code"
-                                                name="postal_code"
-                                                value={formik.values.postal_code}
-                                                autoComplete="postal-code"
-                                                className={`block w-full rounded-md ${
-                                                    (formik.touched.postal_code && formik.errors.postal_code) ? 'border-red-500' : 'border-gray-300'
-                                                } shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm`}
-                                                onChange={(e) => {
-                                                    formik.handleChange(e);
-                                                }}
-                                                onBlur={formik.handleBlur}
-                                            />
-                                            {formik.touched.postal_code && formik.errors.postal_code && (
-                                                <div className="text-red-500 text-sm">{getInvalidField(locale)}</div>
-                                            )}
-                                        </div>
-                                    </div>
+                                <div className="flex flex-col gap-3.5 border-t border-line pt-6">
+                                    <p className="flex items-baseline justify-between gap-4 font-semibold">
+                                        <span className="text-lg">{page.totalWithDelivery}</span>
+                                        <span className="whitespace-nowrap text-xl">{formatPrice(total)}</span>
+                                    </p>
+                                    <p className="flex items-start gap-2.5 text-small">
+                                        <BanknotesIcon className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />
+                                        <span>{texts.willBeCharged}</span>
+                                    </p>
+                                    <Button type="submit" size="lg" className="w-full" busy={formik.isSubmitting}>
+                                        {formik.isSubmitting ? page.sending : texts.checkout}
+                                    </Button>
+                                    <TermsNote parts={page.orderTerms} href={termsLink} />
                                 </div>
-                            </section>
-
-                            <div className="mt-10 border-t border-gray-200 pt-6 sm:flex sm:items-center sm:justify-between">
-                                <button
-                                    type="submit"
-                                    disabled={formik.isSubmitting}
-                                    className="w-full rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-50 sm:order-last sm:ml-6 sm:w-auto"
-                                >
-                                    {getCheckout(locale)}
-                                </button>
-
-                                <p className="mt-4 text-center text-sm text-gray-500 sm:mt-0 sm:text-left">
-                                    {getWillBeCharged(locale)}
-                                </p>
-                            </div>
                             </>}
-                        </div>
-                    </form>
-                </main>
-            </div>
+                        </form>
+                        <SummaryPanel locale={locale} countryName={countryName} />
+                    </div>
+                </div>
+            </main>
         </>
-
-)
+    );
 };
-
-
 
 export default Checkout;
