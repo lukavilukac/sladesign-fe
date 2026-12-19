@@ -14,8 +14,9 @@ import { formatPrice } from '@/app/helpers/formatPrice';
 import { localPhone } from '@/app/helpers/localPhone';
 import { getTermsLink, getTexts } from '@/app/Lang/LangHelper';
 import { countries } from '@/app/static/countries';
+import { pickupAddress } from '@/app/static/siteContent';
 
-// Pressing a submit button must not blur the current field: its error message would push the button away before the click ends.
+// Pressing a submit button or a delivery option must not blur the current field: its error message would push the button away before the click ends.
 const keepFocus = (event) => event.preventDefault();
 
 const NOTE_LENGTH = 1000; // The same limit as in the API
@@ -27,6 +28,16 @@ const TermsNote = ({ parts, href }) => href && (
     <p className="text-fine text-muted">
         {parts[0]} <a href={href} className="font-medium text-ink underline underline-offset-4 hover:text-ink-hover">{parts[1]}</a>.
     </p>
+);
+
+const DeliveryOption = ({ name, price, description, checked, onChange }) => (
+    <label onMouseDown={keepFocus} className={`flex cursor-pointer items-start gap-3 px-3.5 py-3 ${checked ? 'border-2 border-ink bg-blush' : 'm-px border border-field hover:border-ink'}`}>
+        <input type="radio" name="delivery_method" checked={checked} onChange={onChange} className="mt-1 h-4 w-4 flex-none border-field text-ink focus:ring-ink" />
+        <span className="flex min-w-0 flex-auto flex-col">
+            <span className="flex flex-wrap justify-between gap-x-4 font-semibold"><span>{name}</span><span>{price}</span></span>
+            <span className="text-small text-muted">{description}</span>
+        </span>
+    </label>
 );
 
 const Checkout = ({ locale }) => {
@@ -41,6 +52,7 @@ const Checkout = ({ locale }) => {
     const formRef = useRef(null);
     const texts = getTexts(locale);
     const page = texts.checkoutPage;
+    const { isPickup, setIsPickup } = state;
 
     useEffect(() => {
         if (emailChecked) formRef.current?.elements.phone_number.focus();
@@ -52,12 +64,12 @@ const Checkout = ({ locale }) => {
         phone_number: string().required(),
         first_name: string().required().min(2),
         last_name: string().required().min(2),
-        address: string().required().min(2),
+        address: isPickup ? string() : string().required().min(2),
         apartment: string(),
         country_name: string(),
         country_code: string(),
-        city: string().required().min(2),
-        postal_code: string().required().min(2),
+        city: isPickup ? string() : string().required().min(2),
+        postal_code: isPickup ? string() : string().required().min(2),
         note: string().max(NOTE_LENGTH),
     });
 
@@ -163,7 +175,11 @@ const Checkout = ({ locale }) => {
 
             try {
                 // The API sends emails before it responds; a short timeout would report a saved order as failed
-                await AxiosInstance.post('orders/create', values, { timeout: 60000 });
+                await AxiosInstance.post('orders/create', {
+                    ...values,
+                    delivery_method: isPickup ? 'pickup' : 'delivery',
+                    ...(isPickup && { address: '', apartment: '', city: '', postal_code: '' })
+                }, { timeout: 60000 });
                 setOrderFailed(false);
                 formik.resetForm({ values: initialFormValues });
                 formik.setErrors({});
@@ -182,7 +198,7 @@ const Checkout = ({ locale }) => {
 
     useEffect(() => {
         state.recalculateShippingPrice(formik.values.country_name);
-    }, [state.cart.subTotal, formik.values.country_name]);
+    }, [state.cart.subTotal, formik.values.country_name, isPickup]);
 
     useEffect(() => {
         if (formik.submitCount > 0 && !formik.isSubmitting) formRef.current?.querySelector('[aria-invalid="true"]')?.focus();
@@ -219,6 +235,7 @@ const Checkout = ({ locale }) => {
     const countryName = formik.values.country_name;
     const busy = lookupPending || formik.isSubmitting;
     const termsLink = getTermsLink(locale);
+    const deliveryPrice = state.getDeliveryPrice(countryName);
     const total = state.cart.subTotal + state.getShippingPrice(countryName);
     const field = (name) => ({ formik, name, error: page.errors[name] });
 
@@ -277,7 +294,7 @@ const Checkout = ({ locale }) => {
                                         {...field('phone_number')}
                                         label={texts.phoneNumber}
                                         required
-                                        hint={page.phoneHint}
+                                        hint={isPickup ? page.pickup.phoneHint : page.phoneHint}
                                         type="tel"
                                         autoComplete="tel-national"
                                         prefix={severalCountries ? (
@@ -304,7 +321,25 @@ const Checkout = ({ locale }) => {
                             </section>
 
                             {emailChecked && <>
-                                <section aria-labelledby="shipping-heading" className="flex flex-col gap-5">
+                                <fieldset className="flex flex-col gap-3">
+                                    <legend className={`${heading} mb-5`}>{page.deliveryMethod}</legend>
+                                    <DeliveryOption
+                                        {...page.delivery}
+                                        price={deliveryPrice === 0 ? texts.cart.freeShipping : formatPrice(deliveryPrice)}
+                                        checked={!isPickup}
+                                        onChange={() => setIsPickup(false)}
+                                    />
+                                    <DeliveryOption
+                                        name={page.pickup.name}
+                                        price={texts.cart.freePickup}
+                                        description={`${pickupAddress}, ${page.pickup.when}`}
+                                        checked={isPickup}
+                                        onChange={() => setIsPickup(true)}
+                                    />
+                                    {isPickup && <p role="status" className="text-small">{page.pickup.arrange}</p>}
+                                </fieldset>
+
+                                {!isPickup && <section aria-labelledby="shipping-heading" className="flex flex-col gap-5">
                                     <h2 id="shipping-heading" className={heading}>{texts.shippingAddress}</h2>
                                     <CheckoutField {...field('address')} label={texts.address} required autoComplete="address-line1" />
                                     <CheckoutField {...field('apartment')} label={texts.apartment} optional={page.optional} autoComplete="address-line2" />
@@ -330,22 +365,22 @@ const Checkout = ({ locale }) => {
                                     ) : (
                                         <p className="text-small text-muted">{texts.country}: <span className="font-medium text-ink">{page.countryNames[countryName] ?? countryName}</span></p>
                                     )}
-                                    <CheckoutField {...field('note')} label={page.note} optional={page.optional} hint={page.noteHint} multiline rows={3} maxLength={NOTE_LENGTH} />
-                                </section>
+                                </section>}
+                                <CheckoutField {...field('note')} label={page.note} optional={page.optional} hint={isPickup ? page.pickup.noteHint : page.noteHint} multiline rows={3} maxLength={NOTE_LENGTH} />
 
                                 <div className="flex flex-col gap-3.5 border-t border-line pt-6">
                                     <p className="flex items-baseline justify-between gap-4 font-semibold">
-                                        <span className="text-lg">{page.totalWithDelivery}</span>
+                                        <span className="text-lg">{isPickup ? texts.cart.total : page.totalWithDelivery}</span>
                                         <span className="whitespace-nowrap text-xl">{formatPrice(total)}</span>
                                     </p>
                                     <p className="flex items-start gap-2.5 text-small">
                                         <BanknotesIcon className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />
-                                        <span>{texts.willBeCharged}</span>
+                                        <span>{isPickup ? page.pickup.payment : texts.willBeCharged}</span>
                                     </p>
                                     <Button type="submit" size="lg" onMouseDown={keepFocus} className="w-full" busy={formik.isSubmitting}>
                                         {formik.isSubmitting ? page.sending : texts.checkout}
                                     </Button>
-                                    <TermsNote parts={page.orderTerms} href={termsLink} />
+                                    <TermsNote parts={isPickup ? page.pickup.orderTerms : page.orderTerms} href={termsLink} />
                                 </div>
                             </>}
                         </form>

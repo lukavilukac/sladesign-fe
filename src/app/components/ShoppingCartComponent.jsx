@@ -73,12 +73,13 @@ const FreeShippingProgress = ({ subTotal, texts }) => {
             >
                 <div className="h-full bg-ink" style={{ width: `${Math.min(100, subTotal / FREE_SHIPPING_FROM * 100)}%` }} />
             </div>
+            <p className="text-fine text-muted">{texts.pickupOffer}</p>
         </div>
     );
 };
 
 const ShoppingCartComponent = ({ locale, hasCategories }) => {
-    const { cart, isCartOpen, closeCart, getItemCount } = useContext(CartContext);
+    const { cart, isCartOpen, isPickup, closeCart, getItemCount } = useContext(CartContext);
     const texts = getTexts(locale).cart;
     const checkoutHref = '/' + getCheckoutPageLink(locale);
     const onCheckoutPage = usePathname() === checkoutHref;
@@ -123,7 +124,7 @@ const ShoppingCartComponent = ({ locale, hasCategories }) => {
                                 ))}
                             </ul>
                             <div className="mb-5 mt-auto flex flex-col gap-5 bg-blush px-4 py-5 sm:mx-8 sm:mt-6 sm:p-6">
-                                <FreeShippingProgress subTotal={cart.subTotal} texts={texts} />
+                                {!isPickup && <FreeShippingProgress subTotal={cart.subTotal} texts={texts} />}
                                 <CartTotals locale={locale} />
                             </div>
                             <div className="flex flex-col gap-2.5 px-4 pb-6 sm:flex-row-reverse sm:justify-between sm:px-8 sm:pb-8">

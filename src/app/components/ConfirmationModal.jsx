@@ -10,11 +10,12 @@ import {
     getHomeLink,
     getOrderErrorButton,
     getOrderErrorDescription,
-    getOrderErrorTitle
+    getOrderErrorTitle,
+    getTexts
 } from '@/app/Lang/LangHelper';
 
 const ConfirmationModal = ({ setOpen, open, locale, failed = false }) => {
-    const { destroy } = useContext(CartContext);
+    const { destroy, isPickup } = useContext(CartContext);
     const Icon = failed ? ExclamationTriangleIcon : CheckIcon;
 
     const handleClose = () => {
@@ -40,7 +41,7 @@ const ConfirmationModal = ({ setOpen, open, locale, failed = false }) => {
                             {failed ? getOrderErrorTitle(locale) : getConfirmationTitle(locale)}
                         </DialogTitle>
                         <p className="mb-2 text-muted">
-                            {failed ? getOrderErrorDescription(locale) : getConfirmationDescription(locale)}
+                            {failed ? getOrderErrorDescription(locale) : isPickup ? getTexts(locale).pickupConfirmation : getConfirmationDescription(locale)}
                         </p>
                         <Button size="md" className="w-full" onClick={handleClose}>
                             {failed ? getOrderErrorButton(locale) : getConfirmationPageButton(locale)}

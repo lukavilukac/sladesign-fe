@@ -148,6 +148,66 @@ for (const locale of locales) {
         expect(sent.map(data => data.country_code + data.phone_number)).toEqual(['381691112222', '381691112222']);
     });
 
+    test(`${locale}: an order can be picked up in the shop for free`, async ({ page }) => {
+        const sent: Record<string, string>[] = [];
+        const saved = { ...order, country: 'Serbia', apartment: '3' };
+        await page.route('**/customers/lookup', route => route.fulfill({ json: { exists: true, user: saved, shipping: saved } }));
+        await page.route('**/orders/create', route => {
+            sent.push(route.request().postDataJSON());
+            return route.fulfill({ status: sent.length < 3 ? 500 : 201, json: {} });
+        });
+        await page.goto(t.simple); // 700
+        await addButton(page, locale).click();
+        await page.goto(t.checkout);
+        await page.locator('#email_address').fill('test@example.invalid');
+        await submitForm(page);
+        const delivery = page.getByRole('radio', { name: locale === 'sr' ? /^Dostava na adresu 550 RSD/ : /^Delivery to your address 550 RSD/ });
+        const pickup = page.getByRole('radio', { name: locale === 'sr' ? /^Lično preuzimanje Besplatno Jovana Cvijića 39/ : /^Pickup Free Jovana Cvijića 39/ });
+        const form = page.locator('form');
+        await expect(delivery).toBeChecked();
+        await expect(page.locator('#phone_number')).toBeFocused();
+        await page.waitForTimeout(250);
+        await pickup.click({ delay: 300 }); // a slow click from the empty phone: its error must not move the option away
+        await expect(pickup).toBeChecked();
+        await delivery.click();
+        await expect(form).toContainText('1.250 RSD');
+        await page.locator('#address').fill('');
+        await page.locator('#phone_number').fill('691112222');
+        await submitForm(page);
+        await expect(page.locator('#address')).toHaveAttribute('aria-invalid', 'true');
+        expect(sent).toHaveLength(0);
+
+        await pickup.check();
+        for (const name of ['address', 'apartment', 'city', 'postal_code']) await expect(page.locator(`#${name}`)).toHaveCount(0);
+        await expect(form).toContainText('700 RSD');
+        await expect(form).not.toContainText('1.250 RSD');
+        await expect(form.getByText(locale === 'sr' ? 'Sačekajte naš poziv' : 'Please wait for our call')).toBeVisible();
+        await expect(form.getByText(locale === 'sr' ? 'prenosom na račun' : 'bank transfer')).toBeVisible();
+        expect(await page.evaluate(noSideScroll)).toBe(true);
+        await page.getByRole('button', { name: t.cart }).click(); // the cart shows the same total
+        const cart = page.getByRole('dialog');
+        await expect(cart.getByText(locale === 'sr' ? 'Lično preuzimanje' : 'Pickup', { exact: true })).toBeVisible();
+        await expect(cart).not.toContainText('550 RSD');
+        await page.keyboard.press('Escape');
+        await expect(cart).toHaveCount(0);
+        await submitForm(page);
+        await cart.getByRole('button').click();
+
+        await delivery.check(); // back to delivery: the address is still there and needed
+        await expect(page.locator('#city')).toHaveValue(order.city);
+        await page.locator('#address').fill('Nova 1');
+        await submitForm(page);
+        await cart.getByRole('button').click();
+        await pickup.check();
+        await submitForm(page);
+        await expect(cart).toContainText(locale === 'sr' ? 'dogovorimo vreme preuzimanja' : 'arrange the pickup time');
+        expect(sent.map(data => [data.delivery_method, data.address, data.city, data.postal_code, data.apartment, data.phone_number])).toEqual([
+            ['pickup', '', '', '', '', '691112222'],
+            ['delivery', 'Nova 1', order.city, order.postal_code, '3', '691112222'],
+            ['pickup', '', '', '', '', '691112222']
+        ]);
+    });
+
     test(`${locale}: the note is optional, in several lines, and sent with the order`, async ({ page }) => {
         const sent: { note: string }[] = [];
         await page.route('**/orders/create', route => {
@@ -361,7 +421,7 @@ for (const locale of locales) {
         }
         await page.goto(terms);
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(locale === 'sr' ? 'Uslovi korišćenja' : 'Terms of use');
-        await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(11);
+        await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(12);
         await expect(page.getByRole('main')).toContainText(locale === 'sr' ? 'u roku od 14 dana od dana kada ste primili' : 'within 14 days of the day you received');
         expect(await page.locator('body').innerText()).not.toMatch(/##|\]\(/);
         await expect(page.getByRole('main').getByRole('link', { name: /Post Express/ })).toHaveAttribute('href', /^http:\/\/www\.postexpress\.rs\/.+cenovnik/);

@@ -11,6 +11,9 @@ export const contact = {
     phone: ''
 };
 
+// Checkout: picking the order up in the shop. The same address is in the emails of the backend (Order::PICKUP_ADDRESS).
+export const pickupAddress = 'Jovana Cvijića 39, Novi Sad';
+
 // Benefits on the home and category pages, and the product page.
 export const returnTerms: Localized = {
     sr: 'Povraćaj u roku od 14 dana od prijema. Slanje nazad plaća kupac.',
@@ -34,17 +37,27 @@ Email: sladesignns@gmail.com
 
 ## Porudžbina i cene
 
-Proizvode dodajete u korpu, upisujete podatke za dostavu i potvrđujete porudžbinu. Potvrdu sa proizvodima, cenama i troškom dostave šaljemo na vaš email.
+Proizvode dodajete u korpu, birate dostavu ili lično preuzimanje, upisujete podatke i potvrđujete porudžbinu. Potvrdu sa proizvodima, cenama i troškom dostave šaljemo na vaš email.
 
 Cene su u dinarima. Trošak dostave i ukupan iznos vidite pre nego što poručite. Ako neki proizvod ne možemo da isporučimo, javljamo vam bez odlaganja.
 
 ## Plaćanje i dostava
 
-Plaćate pouzećem, kada paket stigne.
+Ako izaberete dostavu, plaćate pouzećem, kada paket stigne.
 
 Za sada šaljemo samo na adrese u Srbiji, preko službe Post Express. Rok isporuke je od 1 do 5 radnih dana od porudžbine.
 
 Dostava je 550 RSD bez obzira na težinu paketa, a besplatna je za porudžbine od 6.000 RSD. Cene službe možete da pogledate u [cenovniku Post Expressa](http://www.postexpress.rs/struktura/lat/cenovnik/cenovnik-unutrasnji-saobracaj.asp).
+
+## Lično preuzimanje
+
+Porudžbinu možete i sami da preuzmete, bez troška dostave. Adresa je Jovana Cvijića 39, Novi Sad, radnim danom po dogovoru.
+
+Javićemo vam se da dogovorimo vreme. Sačekajte naš poziv ili poruku pre dolaska.
+
+Plaćate gotovinom pri preuzimanju ili prenosom na račun pre dolaska. Broj računa dobijate kada se dogovorimo.
+
+Porudžbinu čuvamo 7 dana od dana poručivanja.
 
 ## Odustanak od kupovine i povraćaj
 
@@ -86,7 +99,7 @@ Ako niste zadovoljni odgovorom na reklamaciju, spor možete da rešavate i vansu
 
 ## Vaši podaci
 
-Za porudžbinu nam trebaju ime i prezime, email, telefon i adresa. Koristimo ih da pripremimo i isporučimo porudžbinu, da vam pošaljemo potvrdu i da rešimo povraćaj ili reklamaciju. Podatke za dostavu dajemo službi koja nosi paket.
+Za porudžbinu nam trebaju ime i prezime, email i telefon, a za dostavu i adresa. Koristimo ih da pripremimo i isporučimo porudžbinu, da vam pošaljemo potvrdu i da rešimo povraćaj ili reklamaciju. Podatke za dostavu dajemo službi koja nosi paket.
 
 Na početku poručivanja upisujete email. Proveravamo da li je sa njim već poručivano i, ako jeste, popunjavamo ime, prezime i adresu iz prethodne porudžbine. Telefon uvek upisujete ponovo. Pre slanja možete sve da ispravite.
 
@@ -120,17 +133,27 @@ Email: sladesignns@gmail.com
 
 ## Orders and prices
 
-You add products to the cart, enter your delivery details and confirm the order. We email you a confirmation with the products, the prices and the delivery cost.
+You add products to the cart, choose delivery or pickup, enter your details and confirm the order. We email you a confirmation with the products, the prices and the delivery cost.
 
 Prices are in Serbian dinars. You see the delivery cost and the total before you order. If we cannot deliver a product, we let you know without delay.
 
 ## Payment and delivery
 
-You pay in cash when the package arrives.
+If you choose delivery, you pay in cash when the package arrives.
 
 For now we deliver only to addresses in Serbia, with Post Express. Delivery takes 1 to 5 working days from the order.
 
 Delivery costs 550 RSD regardless of the weight of the package and is free for orders from 6.000 RSD. You can see the courier’s own prices in the [Post Express price list](http://www.postexpress.rs/struktura/lat/cenovnik/cenovnik-unutrasnji-saobracaj.asp) (in Serbian).
+
+## Pickup
+
+You can also pick up the order yourself, without a delivery cost. The address is Jovana Cvijića 39, Novi Sad, on working days by arrangement.
+
+We will contact you to arrange the time. Please wait for our call or message before you come.
+
+You pay in cash at pickup or by bank transfer before you come. You get the account number when we arrange the time.
+
+We keep the order for 7 days from the day it was placed.
 
 ## Cancelling a purchase and returns
 
@@ -172,7 +195,7 @@ If you are not satisfied with our answer to a complaint, you can also resolve th
 
 ## Your data
 
-For an order we need your name, email, phone number and address. We use them to prepare and deliver the order, to send you the confirmation and to handle a return or a complaint. We give the delivery details to the service that carries the package.
+For an order we need your name, email and phone number, and for delivery also your address. We use them to prepare and deliver the order, to send you the confirmation and to handle a return or a complaint. We give the delivery details to the service that carries the package.
 
 At the start of checkout you enter your email. We check whether it has been used for an order before and, if so, fill in the name and the address from the previous order. You always enter the phone number again. You can correct everything before you send the order.
 

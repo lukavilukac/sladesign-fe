@@ -65,13 +65,14 @@ export const LangContent = {
         city: "Grad",
         postalCode: "Poštanski broj",
         shippingAddress: "Adresa za dostavu",
-        willBeCharged: "Naplata će se izvršiti pri preuzimanju, pouzećem.",
+        willBeCharged: "Plaćate pouzećem, kada paket stigne.",
         checkout: "Poruči",
         orderErrorTitle: 'Ooops! Greška u sistemu.',
         orderErrorDescription: 'Porudžbina nije potvrđena. Vaša korpa i podaci su sačuvani, pokušajte ponovo.',
         orderErrorButton: 'Nazad na porudžbinu',
         confirmationTitle: "Uspešna porudžbina!",
         confirmationDescription: "Hvala vam na porudžbini! Primili smo vašu porudžbinu i uskoro ćemo je obraditi.",
+        pickupConfirmation: 'Hvala vam na porudžbini! Javićemo vam se da dogovorimo vreme preuzimanja.',
         confirmationPageButton: "Nazad na početnu stranu",
         categoriesAnchor: 'kategorije',
         homeName: 'Početna',
@@ -92,7 +93,7 @@ export const LangContent = {
             next: 'Sledeća slika'
         },
         productFacts: {
-            delivery: 'Dostava 550 RSD, besplatna od 6.000 RSD u Srbiji',
+            delivery: 'Dostava 550 RSD, besplatna od 6.000 RSD u Srbiji, ili besplatno preuzimanje u Novom Sadu',
             payment: 'Plaćanje pouzećem, kada paket stigne'
         },
         returnsPossible: 'Ako vam proizvod ne odgovara, nudimo mogućnost povraćaja.',
@@ -107,6 +108,9 @@ export const LangContent = {
             freeShippingProgress: 'Do besplatne dostave',
             shippingIsFree: 'Dostava je besplatna',
             freeShipping: 'Besplatna',
+            pickup: 'Lično preuzimanje',
+            freePickup: 'Besplatno',
+            pickupOffer: 'Ili besplatno lično preuzimanje u Novom Sadu.',
             products: 'Proizvodi',
             total: 'Ukupno',
             checkout: 'Nastavi na poručivanje',
@@ -130,6 +134,17 @@ export const LangContent = {
             countryCode: 'Pozivni broj države',
             countryNames: { Serbia: 'Srbija' } as Record<string, string>,
             totalWithDelivery: 'Ukupno sa dostavom',
+            deliveryMethod: 'Način isporuke',
+            delivery: { name: 'Dostava na adresu', description: 'Post Express, od 1 do 5 radnih dana' },
+            pickup: {
+                name: 'Lično preuzimanje',
+                when: 'radnim danom po dogovoru',
+                arrange: 'Javićemo vam se da dogovorimo vreme. Sačekajte naš poziv ili poruku pre dolaska.',
+                phoneHint: 'Potreban nam je da dogovorimo vreme preuzimanja. Upišite ga bez +381.',
+                noteHint: 'Na primer, koji dan i vreme vam odgovaraju.',
+                payment: 'Plaćate gotovinom pri preuzimanju ili prenosom na račun pre dolaska.',
+                orderTerms: ['Porudžbina vas obavezuje na plaćanje. Slanjem prihvatate', 'uslove korišćenja']
+            },
             sending: 'Šaljemo…',
             errors: {
                 email_address: 'Upišite ispravnu email adresu, na primer ime@primer.rs.',
@@ -160,7 +175,7 @@ export const LangContent = {
         },
         benefits: {
             label: 'Dostava, plaćanje i povraćaj',
-            delivery: { name: 'Dostava 550 RSD', description: 'Post Express, od 1 do 5 radnih dana. Besplatna od 6.000 RSD u Srbiji.' },
+            delivery: { name: 'Dostava 550 RSD', description: 'Post Express, od 1 do 5 radnih dana. Besplatna od 6.000 RSD u Srbiji. Ili besplatno lično preuzimanje u Novom Sadu.' },
             payment: { name: 'Plaćanje pouzećem', description: 'Plaćate kada paket stigne.' },
             handmade: { name: 'Ručni rad', description: 'Svaki detalj dizajnira i izrađuje Slavica.' },
             returnsTitle: 'Povraćaj'
@@ -243,13 +258,14 @@ export const LangContent = {
         city: "City",
         postalCode: "Postal code",
         shippingAddress: "Delivery address",
-        willBeCharged: "You will be charged on delivery.",
+        willBeCharged: "You pay in cash when the package arrives.",
         checkout: "Place order",
         orderErrorTitle: 'Oops! A system error occurred.',
         orderErrorDescription: 'Your order was not confirmed. Your cart and details are saved, please try again.',
         orderErrorButton: 'Back to checkout',
         confirmationTitle: "Successful order!",
         confirmationDescription: "Thank you for your order! We've received your order, and we'll process it shortly.",
+        pickupConfirmation: 'Thank you for your order! We will contact you to arrange the pickup time.',
         confirmationPageButton: "Back to home page",
         categoriesAnchor: 'categories',
         homeName: 'Home',
@@ -270,7 +286,7 @@ export const LangContent = {
             next: 'Next image'
         },
         productFacts: {
-            delivery: 'Delivery 550 RSD, free from 6.000 RSD in Serbia',
+            delivery: 'Delivery 550 RSD, free from 6.000 RSD in Serbia, or free pickup in Novi Sad',
             payment: 'Cash on delivery, when the package arrives'
         },
         returnsPossible: 'If the product does not suit you, we offer a return option.',
@@ -285,6 +301,9 @@ export const LangContent = {
             freeShippingProgress: 'Until free delivery',
             shippingIsFree: 'Delivery is free',
             freeShipping: 'Free',
+            pickup: 'Pickup',
+            freePickup: 'Free',
+            pickupOffer: 'Or free pickup in Novi Sad.',
             products: 'Products',
             total: 'Total',
             checkout: 'Continue to checkout',
@@ -308,6 +327,17 @@ export const LangContent = {
             countryCode: 'Country calling code',
             countryNames: {} as Record<string, string>,
             totalWithDelivery: 'Total with delivery',
+            deliveryMethod: 'Delivery or pickup',
+            delivery: { name: 'Delivery to your address', description: 'Post Express, 1 to 5 working days' },
+            pickup: {
+                name: 'Pickup',
+                when: 'on working days by arrangement',
+                arrange: 'We will contact you to arrange the time. Please wait for our call or message before you come.',
+                phoneHint: 'We need it to arrange the pickup time. Enter it without +381.',
+                noteHint: 'For example, the day and time that suit you.',
+                payment: 'You pay in cash at pickup or by bank transfer before you come.',
+                orderTerms: ['The order obliges you to pay. By placing it you accept the', 'terms of use']
+            },
             sending: 'Sending…',
             errors: {
                 email_address: 'Enter a valid email address, for example name@example.com.',
@@ -338,7 +368,7 @@ export const LangContent = {
         },
         benefits: {
             label: 'Delivery, payment and returns',
-            delivery: { name: 'Delivery 550 RSD', description: 'Post Express, 1 to 5 working days. Free from 6.000 RSD in Serbia.' },
+            delivery: { name: 'Delivery 550 RSD', description: 'Post Express, 1 to 5 working days. Free from 6.000 RSD in Serbia. Or free pickup in Novi Sad.' },
             payment: { name: 'Cash on delivery', description: 'You pay when the package arrives.' },
             handmade: { name: 'Handmade', description: 'Every detail is designed and made by Slavica.' },
             returnsTitle: 'Returns'

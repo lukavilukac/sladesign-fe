@@ -28,6 +28,7 @@ const CartProvider = ({ children }) => {
 
     const [cart, setCart] = useState(initState.cart);
     const [isCartOpen, setIsCartOpen] = useState(false);
+    const [isPickup, setIsPickup] = useState(false); // Chosen at checkout: picked up in the shop, without delivery
     // Adding from a card waits for the API, so every change starts from the latest cart, not from the one at click time.
     const latestCart = useRef(cart);
 
@@ -90,11 +91,13 @@ const CartProvider = ({ children }) => {
     // Carts saved by the previous version may hold quantities as text.
     const getItemCount = () => (cart?.order_lines ?? []).reduce((sum, orderLine) => sum + Number(orderLine.quantity), 0);
 
-    const getShippingPrice = (countryName = 'Serbia') => {
+    const getDeliveryPrice = (countryName = 'Serbia') => {
         const country = countries.find(country => country.name === countryName);
 
         return country.name === 'Serbia' && latestCart.current.subTotal >= FREE_SHIPPING_FROM ? 0 : country.shipping_price;
     }
+
+    const getShippingPrice = (countryName) => isPickup ? 0 : getDeliveryPrice(countryName);
 
     const recalculateShippingPrice = (countryName) => {
         setCartAndUpdateLS({
@@ -114,6 +117,8 @@ const CartProvider = ({ children }) => {
             value={{
                 cart,
                 isCartOpen,
+                isPickup,
+                setIsPickup,
                 openCart: () => setIsCartOpen(true),
                 closeCart: () => setIsCartOpen(false),
                 add,
@@ -121,6 +126,7 @@ const CartProvider = ({ children }) => {
                 updateQuantity,
                 destroy,
                 recalculateShippingPrice,
+                getDeliveryPrice,
                 getShippingPrice,
                 getItemCount,
                 getOrderLinePrice
