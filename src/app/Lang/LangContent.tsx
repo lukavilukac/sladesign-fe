@@ -218,6 +218,18 @@ export const LangContent = {
                 postal_code: 'Upišite poštanski broj, na primer 21000.'
             }
         },
+        header: {
+            logo: 'Sla Design, početna',
+            navigation: 'Glavna navigacija',
+            cart: 'Korpa, proizvoda'
+        },
+        search: {
+            title: 'Pretraga',
+            placeholder: 'Pretražite proizvode i kategorije',
+            noResults: 'Nema rezultata. Probajte drugu reč.',
+            error: 'Pretraga trenutno ne radi.',
+            retry: 'Pokušaj ponovo'
+        },
         aboutPage: {
             imgText1: 'Kreacija sa dušom biohemičara.',
             imgText2: 'Moda sa srcem, za život sa stilom...',
@@ -444,6 +456,18 @@ export const LangContent = {
                 city: 'Enter your city or town.',
                 postal_code: 'Enter the postal code, for example 21000.'
             }
+        },
+        header: {
+            logo: 'Sla Design, home',
+            navigation: 'Main navigation',
+            cart: 'Cart, items'
+        },
+        search: {
+            title: 'Search',
+            placeholder: 'Search products and categories',
+            noResults: 'No results. Try another word.',
+            error: 'Search is not working at the moment.',
+            retry: 'Try again'
         },
         aboutPage: {
             imgText1: 'Creation with the soul of a biochemist.',
