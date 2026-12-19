@@ -2,8 +2,9 @@ import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 
 export const control = 'block h-12 w-full rounded-none bg-white px-3.5 text-base text-ink focus:ring-0 disabled:bg-disabled disabled:text-muted';
 
-const CheckoutField = ({ formik, name, label, error, required = false, optional, hint, prefix, className = '', ...input }) => {
+const CheckoutField = ({ formik, name, label, error, required = false, optional, hint, prefix, multiline = false, className = '', ...input }) => {
     const invalid = Boolean(formik.touched[name] && formik.errors[name]);
+    const Control = multiline ? 'textarea' : 'input';
     const description = [hint && `${name}-hint`, invalid && `${name}-error`].filter(Boolean).join(' ') || undefined;
 
     return (
@@ -15,8 +16,8 @@ const CheckoutField = ({ formik, name, label, error, required = false, optional,
             </label>
             <div className="flex gap-2">
                 {prefix}
-                <input
-                    type="text"
+                <Control
+                    type={multiline ? undefined : 'text'}
                     {...input}
                     id={name}
                     name={name}
@@ -26,7 +27,7 @@ const CheckoutField = ({ formik, name, label, error, required = false, optional,
                     onBlur={formik.handleBlur}
                     aria-invalid={invalid}
                     aria-describedby={description}
-                    className={`${control} min-w-0 flex-auto ${invalid ? 'border-2 border-danger focus:border-danger' : 'border-1.5 border-field focus:border-ink'}`}
+                    className={`${control} min-w-0 flex-auto ${multiline ? '!h-auto min-h-24 resize-y py-3' : ''} ${invalid ? 'border-2 border-danger focus:border-danger' : 'border-1.5 border-field focus:border-ink'}`}
                 />
             </div>
             {hint && <p id={`${name}-hint`} className="text-fine text-muted">{hint}</p>}

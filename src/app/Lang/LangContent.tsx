@@ -3,7 +3,7 @@ export const LangContent = {
         customerLookup: {
             next: 'Dalje',
             loading: 'Proveravamo…',
-            returning: 'Vi ste već naručivali. Proverite da li su podaci ispravni.',
+            returning: 'Vi ste već naručivali. Upišite broj telefona i proverite da li su ostali podaci ispravni.',
             error: 'Provera email adrese nije uspela. Pokušajte ponovo.',
             rateLimit: 'Previše pokušaja. Sačekajte minut pa pokušajte ponovo.'
         },
@@ -121,7 +121,10 @@ export const LangContent = {
             contact: 'Kontakt',
             requiredFields: ['Polja sa', 'su obavezna.'],
             optional: '(nije obavezno)',
-            emailHint: 'Ako ste već naručivali, popunićemo vaše podatke.',
+            emailHint: 'Ako ste već naručivali, popunićemo vaše podatke, osim broja telefona.',
+            phoneHint: 'Potreban nam je zbog dostave. Upišite ga bez +381.',
+            note: 'Napomena',
+            noteHint: 'Na primer, kada vam odgovara dostava ili posebna želja za porudžbinu.',
             emailTerms: ['Kako koristimo vaš email piše u', 'uslovima korišćenja'],
             orderTerms: ['Slanjem porudžbine prihvatate', 'uslove korišćenja'],
             countryCode: 'Pozivni broj države',
@@ -180,7 +183,7 @@ export const LangContent = {
         customerLookup: {
             next: 'Next',
             loading: 'Checking…',
-            returning: 'You have ordered before. Please check that your details are correct.',
+            returning: 'You have ordered before. Please enter your phone number and check that the other details are correct.',
             error: 'We could not check your email address. Please try again.',
             rateLimit: 'Too many attempts. Please wait a minute and try again.'
         },
@@ -298,7 +301,10 @@ export const LangContent = {
             contact: 'Contact',
             requiredFields: ['Fields with', 'are required.'],
             optional: '(optional)',
-            emailHint: 'If you have ordered before, we will fill in your details.',
+            emailHint: 'If you have ordered before, we will fill in your details, except your phone number.',
+            phoneHint: 'We need it for the delivery. Enter it without +381.',
+            note: 'Note',
+            noteHint: 'For example, a good time for the delivery or a special request.',
             emailTerms: ['How we use your email is explained in the', 'terms of use'],
             orderTerms: ['By placing the order you accept the', 'terms of use'],
             countryCode: 'Country calling code',

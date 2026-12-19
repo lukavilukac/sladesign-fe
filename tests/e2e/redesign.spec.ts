@@ -1,4 +1,5 @@
 import { addButton, expect, locales, readCart, skipPageCache, test, texts } from './shop';
+import { localPhone } from '../../src/app/helpers/localPhone';
 
 const noSideScroll = () => document.documentElement.scrollWidth <= innerWidth;
 
@@ -80,6 +81,19 @@ test.describe('number of categories', () => {
     });
 });
 
+test('a phone number never repeats the country code', () => {
+    for (const written of ['691112222', '0691112222', '381691112222', '3810691112222',
+        '+381691112222', '+381 69 111-2222', '00381691112222', '069/111-2222']) {
+        expect(localPhone(written, '381'), written).toBe('691112222');
+    }
+    // Landline 038 1234567: here 381 is part of the number.
+    for (const written of ['0381234567', '381234567', '381381234567', '+381381234567']) {
+        expect(localPhone(written, '381'), written).toBe('381234567');
+    }
+    expect(localPhone('+49 151 2345678', '381')).toBe('+491512345678');
+    expect(localPhone('', '381')).toBe('');
+});
+
 for (const locale of locales) {
     const t = texts[locale];
     const order = {
@@ -101,6 +115,63 @@ for (const locale of locales) {
             }
             await expect(page).toHaveURL(new RegExp(`${t.checkout}$`));
         }
+    });
+
+    test(`${locale}: the phone is always typed in and sent without a repeated country code`, async ({ page }) => {
+        const sent: { country_code: string; phone_number: string }[] = [];
+        const saved = { ...order, phone_number: '3813810691112222', country: 'Serbia', apartment: '' };
+        await page.route('**/customers/lookup', route => route.fulfill({ json: { exists: true, user: saved, shipping: saved } }));
+        await page.route('**/orders/create', route => {
+            sent.push(route.request().postDataJSON());
+            return route.fulfill({ status: 500, json: {} });
+        });
+        await page.goto(t.simple);
+        await addButton(page, locale).click();
+        await page.goto(t.checkout);
+        await page.locator('#email_address').fill('test@example.invalid');
+        await page.locator('form button[type="submit"]').click();
+        await expect(page.locator('#phone_number')).toHaveValue('');
+        await expect(page.locator('#first_name')).toHaveValue(order.first_name);
+        await page.locator('form button[type="submit"]').click();
+        await expect(page.locator('#phone_number')).toHaveAttribute('aria-invalid', 'true');
+        expect(sent).toHaveLength(0);
+        for (const typed of ['0691112222', '+381 69 111 2222']) {
+            await page.locator('#phone_number').fill(typed);
+            await page.locator('form button[type="submit"]').click();
+            await page.getByRole('dialog').getByRole('button').click();
+            await expect(page.getByRole('dialog')).toHaveCount(0);
+        }
+        expect(sent.map(data => data.country_code + data.phone_number)).toEqual(['381691112222', '381691112222']);
+    });
+
+    test(`${locale}: the note is optional, in several lines, and sent with the order`, async ({ page }) => {
+        const sent: { note: string }[] = [];
+        await page.route('**/orders/create', route => {
+            sent.push(route.request().postDataJSON());
+            return route.fulfill({ status: sent.length === 1 ? 500 : 201, json: {} });
+        });
+        await page.goto(t.simple);
+        await addButton(page, locale).click();
+        await page.goto(t.checkout);
+        const submit = page.locator('form button[type="submit"]');
+        await page.locator('#email_address').fill('test@example.invalid');
+        await submit.click();
+        for (const [name, value] of Object.entries(order)) await page.locator(`#${name}`).fill(value);
+        const note = page.getByRole('textbox', { name: locale === 'sr' ? /^Napomena/ : /^Note/ });
+        await expect(note).toHaveJSProperty('tagName', 'TEXTAREA');
+        await submit.click();
+        await page.getByRole('dialog').getByRole('button').click();
+        await note.fill('a'.repeat(1100));
+        await expect(note).toHaveValue('a'.repeat(1000));
+        await note.fill('');
+        await note.pressSequentially('Prvi red');
+        await note.press('Enter');
+        await note.pressSequentially('Drugi red');
+        expect(await page.evaluate(noSideScroll)).toBe(true);
+        expect(sent).toHaveLength(1); // Enter adds a line and does not send
+        await submit.click();
+        await expect(page.getByRole('dialog').getByRole('button')).toBeVisible();
+        expect(sent.map(data => data.note)).toEqual(['', 'Prvi red\nDrugi red']);
     });
 
     test(`${locale}: a product without sizes goes to the cart right from its card`, async ({ page }) => {

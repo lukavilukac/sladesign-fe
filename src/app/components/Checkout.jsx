@@ -11,12 +11,14 @@ import { SummaryBar, SummaryPanel } from '@/app/components/CheckoutSummary';
 import ConfirmationModal from '@/app/components/ConfirmationModal';
 import { CartContext } from '@/app/context/CartContext';
 import { formatPrice } from '@/app/helpers/formatPrice';
+import { localPhone } from '@/app/helpers/localPhone';
 import { getTermsLink, getTexts } from '@/app/Lang/LangHelper';
 import { countries } from '@/app/static/countries';
 
 // Pressing a submit button must not blur the current field: its error message would push the button away before the click ends.
 const keepFocus = (event) => event.preventDefault();
 
+const NOTE_LENGTH = 1000; // The same limit as in the API
 const severalCountries = countries.length > 1;
 const heading = 'font-display text-section font-medium';
 
@@ -56,6 +58,7 @@ const Checkout = ({ locale }) => {
         country_code: string(),
         city: string().required().min(2),
         postal_code: string().required().min(2),
+        note: string().max(NOTE_LENGTH),
     });
 
     const [initialFormValues, setInitialFormValues] = useState({
@@ -69,6 +72,7 @@ const Checkout = ({ locale }) => {
         country_code: '381',
         city: '',
         postal_code: '',
+        note: '',
     });
 
     const calculateModifierPriceForOrderLine = (orderLine) => {
@@ -114,30 +118,18 @@ const Checkout = ({ locale }) => {
                     // A country the shop no longer delivers to falls back to Serbia.
                     const country = countries.find(item => item.name === shipping.country) ?? countries[0];
                     const countryName = country.name;
-                    let phone = shipping.phone_number ?? user.phone_number ?? '';
-                    let countryCode = country.phone;
-                    const internationalPhone = phone.replace(/[\s()-]/g, '').replace(/^00/, '+');
-                    if (internationalPhone.startsWith('+')) {
-                        const phoneCountry = [...countries].sort((a, b) => b.phone.length - a.phone.length)
-                            .find(item => internationalPhone.startsWith(`+${item.phone}`));
-                        if (phoneCountry) {
-                            countryCode = phoneCountry.phone;
-                            phone = internationalPhone.slice(countryCode.length + 1);
-                        }
-                    } else if (internationalPhone.startsWith(countryCode)) {
-                        phone = internationalPhone.slice(countryCode.length);
-                    }
                     formik.resetForm({ values: {
                         email_address: email,
                         first_name: user.first_name ?? '',
                         last_name: user.last_name ?? '',
-                        phone_number: phone,
+                        phone_number: '', // Always typed in, so that an old or wrong number is never reused
                         country_name: countryName,
-                        country_code: countryCode,
+                        country_code: country.phone,
                         address: shipping.address ?? '',
                         apartment: shipping.apartment ?? '',
                         city: shipping.city ?? '',
-                        postal_code: shipping.postal_code ?? ''
+                        postal_code: shipping.postal_code ?? '',
+                        note: ''
                     } });
                     setReturningCustomer(data.exists);
                     setEmailChecked(true);
@@ -153,6 +145,7 @@ const Checkout = ({ locale }) => {
                 state.openCart();
                 return;
             }
+            values.phone_number = localPhone(values.phone_number, values.country_code);
             values.price = state.cart.subTotal;
             values.order_lines = state.cart.order_lines.map((orderLine) => {
 
@@ -284,6 +277,7 @@ const Checkout = ({ locale }) => {
                                         {...field('phone_number')}
                                         label={texts.phoneNumber}
                                         required
+                                        hint={page.phoneHint}
                                         type="tel"
                                         autoComplete="tel-national"
                                         prefix={severalCountries ? (
@@ -336,6 +330,7 @@ const Checkout = ({ locale }) => {
                                     ) : (
                                         <p className="text-small text-muted">{texts.country}: <span className="font-medium text-ink">{page.countryNames[countryName] ?? countryName}</span></p>
                                     )}
+                                    <CheckoutField {...field('note')} label={page.note} optional={page.optional} hint={page.noteHint} multiline rows={3} maxLength={NOTE_LENGTH} />
                                 </section>
 
                                 <div className="flex flex-col gap-3.5 border-t border-line pt-6">

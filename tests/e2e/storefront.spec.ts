@@ -329,9 +329,15 @@ for (const locale of locales) {
             await expect(page.locator('#city')).toHaveValue(hasShipping ? 'Beograd' : 'Novi Sad');
             await expect(page.locator('#address')).toHaveValue(hasShipping ? 'Nova 15' : 'Primer 12');
             await expect(page.locator('#apartment')).toHaveValue(hasShipping ? '' : '3');
-            await expect(page.locator('#phone_number')).toHaveValue(hasShipping ? '692222222' : '691111111');
+            await expect(page.locator('#phone_number')).toHaveValue('');
+            await expect(page.locator('#phone_number')).toBeFocused();
+            await expect(page.locator('#phone_number')).toHaveAccessibleDescription(/\+381/);
             await expect(page.getByText('+381', { exact: true })).toBeVisible();
             await expect(page.locator('#postal_code')).toHaveValue('');
+            await page.locator('form button[type="submit"]').click();
+            await expect(page.locator('#phone_number')).toHaveAttribute('aria-invalid', 'true');
+            await expect(page.locator('#phone_number')).toBeFocused();
+            await page.locator('#phone_number').fill('691111111');
             await page.locator('form button[type="submit"]').click();
             await expect(page.locator('#postal_code')).toHaveAttribute('aria-invalid', 'true');
             await expect(page.locator('#postal_code')).toHaveAccessibleDescription(locale === 'sr' ? 'Upišite poštanski broj, na primer 21000.' : 'Enter the postal code, for example 21000.');
