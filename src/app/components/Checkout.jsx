@@ -1,7 +1,7 @@
 'use client'
 
 import { useContext, useEffect, useRef, useState } from 'react';
-import { BanknotesIcon, CheckIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import { BanknotesIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { useFormik } from 'formik';
 import { object, string } from 'yup';
 import AxiosInstance from '@/app/api/AxiosInstance';
@@ -12,6 +12,7 @@ import ConfirmationModal from '@/app/components/ConfirmationModal';
 import { CartContext } from '@/app/context/CartContext';
 import { formatPrice } from '@/app/helpers/formatPrice';
 import { localPhone } from '@/app/helpers/localPhone';
+import { forgetCustomer, readCustomer, saveCustomer } from '@/app/helpers/savedCustomer';
 import { getTermsLink, getTexts } from '@/app/Lang/LangHelper';
 import { countries } from '@/app/static/countries';
 import { pickupAddress } from '@/app/static/siteContent';
@@ -47,9 +48,6 @@ const Checkout = ({ locale }) => {
     const [unavailable, setUnavailable] = useState([]); // Cart lines whose product the shop has deleted in the meantime
     const [emailChecked, setEmailChecked] = useState(false);
     const [returningCustomer, setReturningCustomer] = useState(false);
-    const [lookupPending, setLookupPending] = useState(false);
-    const [lookupError, setLookupError] = useState('');
-    const lookupInFlight = useRef(false);
     const formRef = useRef(null);
     const texts = getTexts(locale);
     const page = texts.checkoutPage;
@@ -114,44 +112,11 @@ const Checkout = ({ locale }) => {
         validationSchema: emailChecked ? checkoutSchema : object({ email_address: string().trim().required().email() }),
         onSubmit: async (values) => {
             if (!emailChecked) {
-                if (lookupInFlight.current) return;
-                lookupInFlight.current = true;
-                setLookupPending(true);
-                setLookupError('');
                 const email = values.email_address.trim();
-                try {
-                    const { data } = await AxiosInstance.post('customers/lookup', { email }, {
-                        headers: { Locale: locale }
-                    });
-                    if (typeof data.exists !== 'boolean' || (data.exists && !data.user)) {
-                        throw new Error('Invalid lookup response');
-                    }
-                    const user = data.exists ? data.user : {};
-                    const shipping = data.exists ? (data.shipping ?? user) : {};
-                    // A country the shop no longer delivers to falls back to Serbia.
-                    const country = countries.find(item => item.name === shipping.country) ?? countries[0];
-                    const countryName = country.name;
-                    formik.resetForm({ values: {
-                        email_address: email,
-                        first_name: user.first_name ?? '',
-                        last_name: user.last_name ?? '',
-                        phone_number: '', // Always typed in, so that an old or wrong number is never reused
-                        country_name: countryName,
-                        country_code: country.phone,
-                        address: shipping.address ?? '',
-                        apartment: shipping.apartment ?? '',
-                        city: shipping.city ?? '',
-                        postal_code: shipping.postal_code ?? '',
-                        note: ''
-                    } });
-                    setReturningCustomer(data.exists);
-                    setEmailChecked(true);
-                } catch (error) {
-                    setLookupError(error.response?.status === 429 ? texts.customerLookup.rateLimit : texts.customerLookup.error);
-                } finally {
-                    lookupInFlight.current = false;
-                    setLookupPending(false);
-                }
+                const saved = readCustomer(email);
+                fillIn(email, saved);
+                setReturningCustomer(saved !== null);
+                setEmailChecked(true);
                 return;
             }
             if (state.cart.order_lines.length === 0) { // The customer may have removed everything in the meantime
@@ -184,6 +149,7 @@ const Checkout = ({ locale }) => {
                     ...(isPickup && { address: '', apartment: '', city: '', postal_code: '' })
                 }, { timeout: 60000 });
                 setOrderFailed(false);
+                saveCustomer(values, isPickup);
                 formik.resetForm({ values: initialFormValues });
                 formik.setErrors({});
             } catch (error) {
@@ -195,6 +161,31 @@ const Checkout = ({ locale }) => {
             }
         },
     });
+
+    const fillIn = (email, saved) => {
+        // A country the shop no longer delivers to falls back to Serbia.
+        const country = countries.find(item => item.name === saved?.country_name) ?? countries[0];
+        formik.resetForm({ values: {
+            email_address: email,
+            first_name: saved?.first_name ?? '',
+            last_name: saved?.last_name ?? '',
+            phone_number: '', // Always typed in, so that an old or wrong number is never reused
+            country_name: country.name,
+            country_code: country.phone,
+            address: saved?.address ?? '',
+            apartment: saved?.apartment ?? '',
+            city: saved?.city ?? '',
+            postal_code: saved?.postal_code ?? '',
+            note: ''
+        } });
+    };
+
+    const forget = () => {
+        forgetCustomer();
+        fillIn(formik.values.email_address, null);
+        setReturningCustomer(false);
+        formRef.current?.elements.phone_number.focus();
+    };
 
     // Use useEffect to update formik values when initialFormValues change
     useEffect(() => {
@@ -238,7 +229,7 @@ const Checkout = ({ locale }) => {
     }, []);
 
     const countryName = formik.values.country_name;
-    const busy = lookupPending || formik.isSubmitting;
+    const busy = formik.isSubmitting;
     const termsLink = getTermsLink(locale);
     const deliveryPrice = state.getDeliveryPrice(countryName);
     const total = state.cart.subTotal + state.getShippingPrice(countryName);
@@ -273,26 +264,24 @@ const Checkout = ({ locale }) => {
                                         formik.handleChange(e);
                                         setEmailChecked(false);
                                         setReturningCustomer(false);
-                                        setLookupError('');
                                     }}
                                 />
-                                {lookupError && (
-                                    <p role="alert" className="flex items-start gap-2.5 border border-danger bg-danger-soft px-3.5 py-3 text-small text-danger">
-                                        <ExclamationTriangleIcon className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />
-                                        <span>{lookupError}</span>
-                                    </p>
-                                )}
                                 {!emailChecked && <>
                                     <Button type="submit" size="lg" onMouseDown={keepFocus} className="w-full" busy={busy}>
-                                        {busy ? texts.customerLookup.loading : texts.customerLookup.next}
+                                        {page.next}
                                     </Button>
                                     <TermsNote parts={page.emailTerms} href={termsLink} />
                                 </>}
                                 {emailChecked && returningCustomer && (
-                                    <p role="status" className="flex items-start gap-2.5 border border-blush-deep bg-blush px-3.5 py-3 text-small">
+                                    <div className="flex items-start gap-2.5 border border-blush-deep bg-blush px-3.5 pt-3 text-small">
                                         <CheckIcon className="mt-0.5 h-5 w-5 flex-none stroke-2 text-success" aria-hidden="true" />
-                                        <span>{texts.customerLookup.returning}</span>
-                                    </p>
+                                        <div>
+                                            <p role="status">{texts.returningCustomer.found}</p>
+                                            <button type="button" onClick={forget} className="min-h-11 font-medium underline underline-offset-4 hover:text-ink-hover">
+                                                {texts.returningCustomer.forget}
+                                            </button>
+                                        </div>
+                                    </div>
                                 )}
                                 {emailChecked && <>
                                     <CheckoutField

@@ -74,6 +74,8 @@ other projects and do not remove volumes or stop unrelated containers.
 - `src/app/Lang/LangContent.tsx` and `LangHelper.tsx`: translations and helpers.
 - `src/app/interfaces/locale.ts`: the supported `sr` and `en` locale union.
 - `src/app/context/CartContext.jsx`: cart state, persistence, totals, shipping.
+- `src/app/helpers/savedCustomer.ts`: name, email and address of the last order, kept only
+  in this browser (`customer` in localStorage) to fill in the next checkout.
 - `src/app/static/countries.jsx`: country and shipping data.
 
 Preserve the paired routes and update both language variants when relevant:

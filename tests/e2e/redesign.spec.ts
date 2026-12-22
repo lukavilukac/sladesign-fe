@@ -1,4 +1,4 @@
-import { addButton, chooseDelivery, expect, locales, submitForm, readCart, skipPageCache, test, texts } from './shop';
+import { addButton, chooseDelivery, expect, locales, submitForm, readCart, saveCustomer, skipPageCache, test, texts } from './shop';
 import { localPhone } from '../../src/app/helpers/localPhone';
 import { sharedAnswers } from '../../src/app/helpers/sharedAnswers';
 
@@ -174,8 +174,7 @@ for (const locale of locales) {
 
     test(`${locale}: the phone is always typed in and sent without a repeated country code`, async ({ page }) => {
         const sent: { country_code: string; phone_number: string }[] = [];
-        const saved = { ...order, phone_number: '3813810691112222', country: 'Serbia', apartment: '' };
-        await page.route('**/customers/lookup', route => route.fulfill({ json: { exists: true, user: saved, shipping: saved } }));
+        await saveCustomer(page, { ...order, phone_number: '3813810691112222', apartment: '' }); // a number that must not be used
         await page.route('**/orders/create', route => {
             sent.push(route.request().postDataJSON());
             return route.fulfill({ status: 500, json: {} });
@@ -202,8 +201,7 @@ for (const locale of locales) {
 
     test(`${locale}: an order can be picked up in the shop for free`, async ({ page }) => {
         const sent: Record<string, string>[] = [];
-        const saved = { ...order, country: 'Serbia', apartment: '3' };
-        await page.route('**/customers/lookup', route => route.fulfill({ json: { exists: true, user: saved, shipping: saved } }));
+        await saveCustomer(page, { ...order, apartment: '3' });
         await page.route('**/orders/create', route => {
             sent.push(route.request().postDataJSON());
             return route.fulfill({ status: sent.length < 3 ? 500 : 201, json: {} });

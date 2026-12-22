@@ -9,7 +9,6 @@ export const test = base.extend({
             const url = new URL(route.request().url());
             if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return route.continue();
             if (['app.sladesignshop.com', 'admin.sladesignshop.com'].includes(url.hostname) && url.pathname.startsWith('/api/')) {
-                if (url.pathname.endsWith('/customers/lookup')) return route.fulfill({ json: { exists: false, user: null, shipping: null } });
                 if (route.request().method() !== 'GET') return route.fulfill({ status: 200, json: { id: 'test-order' } });
                 return route.fulfill({ json: apiResponse(url.pathname, route.request().headers().locale) });
             }
@@ -51,6 +50,14 @@ export const texts = {
         categories: 'Shop by category', featured: 'Featured products', navigation: 'Main navigation', footer: 'Footer'
     }
 };
+
+// The details that an earlier order has left in this browser. A reload does not bring them back after the test deletes them.
+export const saveCustomer = async (page: Page, customer: Record<string, string>) => {
+    await page.goto('/o-meni');
+    await page.evaluate(value => localStorage.setItem('customer', value), JSON.stringify({ email_address: 'test@example.invalid', country_name: 'Serbia', ...customer }));
+};
+
+export const readCustomer = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('customer') || 'null'));
 
 export const readCart = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('cart') || '{}'));
 

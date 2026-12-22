@@ -95,7 +95,7 @@ Ako niste zadovoljni odgovorom na reklamaciju, spor možete da rešavate i vansu
 
 Za porudžbinu nam trebaju ime i prezime, email i telefon, a za dostavu i adresa. Koristimo ih da pripremimo i isporučimo porudžbinu, da vam pošaljemo potvrdu i broj pošiljke, da dogovorimo lično preuzimanje i da rešimo povraćaj ili reklamaciju. Podatke za dostavu dajemo službi koja nosi paket.
 
-Na početku poručivanja upisujete email. Proveravamo da li je sa njim već poručivano i, ako jeste, popunjavamo ime, prezime i adresu iz prethodne porudžbine. Telefon uvek upisujete ponovo. Pre slanja možete sve da ispravite.
+Posle porudžbine, vaš email, ime, prezime i adresa čuvaju se u pregledaču na uređaju sa kog ste poručili, da ih sledeći put ne upisujete ponovo. Telefon ne čuvamo u pregledaču. Sačuvane podatke možete da obrišete pri sledećem poručivanju: kada upišete email, kliknite na „Obriši sačuvane podatke“.
 
 Sadržaj korpe čuva se u vašem pregledaču.
 
@@ -191,7 +191,7 @@ If you are not satisfied with our answer to a complaint, you can also resolve th
 
 For an order we need your name, email and phone number, and for delivery also your address. We use them to prepare and deliver the order, to send you the confirmation and the shipment number, to arrange a pickup and to handle a return or a complaint. We give the delivery details to the service that carries the package.
 
-At the start of checkout you enter your email. We check whether it has been used for an order before and, if so, fill in the name and the address from the previous order. You always enter the phone number again. You can correct everything before you send the order.
+After an order, your email, name and address are kept in the browser on the device you ordered from, so that you do not have to enter them again next time. We do not keep the phone number in the browser. You can delete the saved details the next time you order: enter your email and click “Delete the saved details”.
 
 The contents of the cart are kept in your browser.
 

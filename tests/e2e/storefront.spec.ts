@@ -1,5 +1,5 @@
 import { catalog as fixtureCatalog } from '../fixtures/catalog.mjs';
-import { addButton, chooseDelivery, expect, locales, submitForm, readCart, test, texts } from './shop';
+import { addButton, chooseDelivery, expect, locales, submitForm, readCart, readCustomer, saveCustomer, test, texts } from './shop';
 
 for (const locale of locales) {
     const t = texts[locale];
@@ -309,64 +309,104 @@ test('Serbia delivery and free shipping threshold', async ({ page, isMobile }) =
 });
 
 for (const locale of locales) {
-    for (const hasShipping of [true, false]) {
-        test(`${locale}: returning customer lookup (shipping ${hasShipping})`, async ({ page }) => {
-            const requests: string[] = [];
-            await page.route('**/customers/lookup', async route => {
-                requests.push(route.request().postDataJSON().email);
-                expect(route.request().headers().locale).toBe(locale);
-                await route.fulfill({ json: {
-                    exists: true,
-                    user: { first_name: 'Petar', last_name: 'Petrović', phone_number: '+381691111111', country: 'Serbia', city: 'Novi Sad', address: 'Primer 12', apartment: '3' },
-                    shipping: hasShipping ? { country: 'Serbia', city: 'Beograd', address: 'Nova 15', apartment: '', phone_number: '+381692222222', postal_code: null } : null
-                } });
-            });
-            await page.goto(locale === 'sr' ? '/porudzbina' : '/checkout');
-            await expect(page.locator('#first_name')).toBeHidden();
-            await page.locator('#email_address').fill('test@example.invalid');
-            await page.locator('#email_address').press('Enter');
-            await expect(page.getByRole('status')).toContainText(locale === 'sr' ? 'Vi ste već naručivali' : 'You have ordered before');
-            await expect(page.locator('#first_name')).toHaveValue('Petar');
-            await chooseDelivery(page);
-            await expect(page.locator('#city')).toHaveValue(hasShipping ? 'Beograd' : 'Novi Sad');
-            await expect(page.locator('#address')).toHaveValue(hasShipping ? 'Nova 15' : 'Primer 12');
-            await expect(page.locator('#apartment')).toHaveValue(hasShipping ? '' : '3');
-            await expect(page.locator('#phone_number')).toHaveValue('');
-            await expect(page.locator('#phone_number')).toBeFocused();
-            await expect(page.locator('#phone_number')).toHaveAccessibleDescription(/\+381/);
-            await expect(page.getByText('+381', { exact: true })).toBeVisible();
-            await expect(page.locator('#postal_code')).toHaveValue('');
-            await submitForm(page);
-            await expect(page.locator('#phone_number')).toHaveAttribute('aria-invalid', 'true');
-            await expect(page.locator('#phone_number')).toBeFocused();
-            await page.locator('#phone_number').fill('691111111');
-            await submitForm(page);
-            await expect(page.locator('#postal_code')).toHaveAttribute('aria-invalid', 'true');
-            await expect(page.locator('#postal_code')).toHaveAccessibleDescription(locale === 'sr' ? 'Upišite poštanski broj, na primer 21000.' : 'Enter the postal code, for example 21000.');
-            await expect(page.locator('#postal_code')).toBeFocused();
-            expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
-            await page.locator('#email_address').fill('new@example.invalid');
-            await expect(page.locator('#first_name')).toBeHidden();
-            await page.route('**/customers/lookup', route => route.fulfill({ json: { exists: false, user: null, shipping: null } }));
-            await submitForm(page);
-            await expect(page.locator('#first_name')).toHaveValue('');
-            await expect(page.locator('#address')).toHaveValue('');
-            expect(requests).toEqual(['test@example.invalid']);
-        });
-    }
-    test(`${locale}: lookup failures can be retried`, async ({ page }) => {
-        await page.route('**/customers/lookup', route => route.fulfill({ status: 429, json: {} }));
-        await page.goto(locale === 'sr' ? '/porudzbina' : '/checkout');
+    const t = texts[locale];
+    const details = { email_address: 'Test@example.invalid', first_name: 'Petar', last_name: 'Petrović', country_name: 'Serbia', address: 'Nova 15', apartment: '3', city: 'Beograd', postal_code: '' };
+
+    test(`${locale}: the details of an earlier order on this device are filled in and can be deleted`, async ({ page }) => {
+        const requests: string[] = [];
+        page.on('request', request => { if (request.method() === 'POST') requests.push(request.url()); });
+        await saveCustomer(page, details);
+        await page.goto(t.checkout);
+        await expect(page.locator('#first_name')).toBeHidden();
+        await page.locator('#email_address').fill('test@example.invalid');
+        await page.locator('#email_address').press('Enter');
+        await expect(page.locator('form').getByRole('status').first()).toContainText(locale === 'sr' ? 'Vi ste već naručivali' : 'You have ordered before');
+        await expect(page.locator('#first_name')).toHaveValue('Petar');
+        await chooseDelivery(page);
+        await expect(page.locator('#city')).toHaveValue('Beograd');
+        await expect(page.locator('#address')).toHaveValue('Nova 15');
+        await expect(page.locator('#apartment')).toHaveValue('3');
+        await expect(page.locator('#phone_number')).toHaveValue('');
+        await expect(page.locator('#phone_number')).toHaveAccessibleDescription(/\+381/);
+        await expect(page.getByText('+381', { exact: true })).toBeVisible();
+        await submitForm(page);
+        await expect(page.locator('#phone_number')).toHaveAttribute('aria-invalid', 'true');
+        await expect(page.locator('#phone_number')).toBeFocused();
+        await page.locator('#phone_number').fill('691111111');
+        await submitForm(page);
+        await expect(page.locator('#postal_code')).toHaveAttribute('aria-invalid', 'true');
+        await expect(page.locator('#postal_code')).toHaveAccessibleDescription(locale === 'sr' ? 'Upišite poštanski broj, na primer 21000.' : 'Enter the postal code, for example 21000.');
+        await expect(page.locator('#postal_code')).toBeFocused();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
+
+        // Another email on the same device gets nothing.
+        const forget = page.getByRole('button', { name: locale === 'sr' ? 'Obriši sačuvane podatke' : 'Delete the saved details' });
+        await page.locator('#email_address').fill('new@example.invalid');
+        await expect(page.locator('#first_name')).toBeHidden();
+        await submitForm(page);
+        await expect(page.locator('#first_name')).toHaveValue('');
+        await expect(page.locator('#address')).toHaveValue('');
+        await expect(forget).toHaveCount(0);
+
         await page.locator('#email_address').fill('test@example.invalid');
         await submitForm(page);
-        await expect(page.locator('form').getByRole('alert')).toContainText(locale === 'sr' ? 'Previše pokušaja' : 'Too many attempts');
-        await expect(page.locator('#first_name')).toBeHidden();
-        await page.route('**/customers/lookup', route => route.fulfill({ status: 500, json: {} }));
+        await expect(page.locator('#first_name')).toHaveValue('Petar');
+        await forget.click();
+        await expect(forget).toHaveCount(0);
+        await expect(page.locator('#phone_number')).toBeFocused();
+        await expect(page.locator('#email_address')).toHaveValue('test@example.invalid');
+        for (const name of ['first_name', 'last_name', 'address', 'apartment', 'city', 'postal_code']) await expect(page.locator(`#${name}`)).toHaveValue('');
+        expect(await readCustomer(page)).toBeNull();
+        expect(requests).toEqual([]); // the email is not sent anywhere before the order
+    });
+
+    test(`${locale}: only a sent order saves the details, without the phone number`, async ({ page }) => {
+        let status = 500;
+        await page.route('**/orders/create', route => route.fulfill({ status, json: {} }));
+        const order = async (method: 'delivery' | 'pickup') => {
+            await page.goto(t.simple);
+            await addButton(page, locale).click();
+            await page.goto(t.checkout);
+            await page.locator('#email_address').fill('test@example.invalid');
+            await submitForm(page);
+            await page.locator('#phone_number').fill('691112222');
+            await page.locator('#first_name').fill('Petar');
+            await page.locator('#last_name').fill('Petrović');
+            if (method === 'delivery') {
+                await chooseDelivery(page);
+                for (const [name, value] of [['address', 'Nova 15'], ['apartment', '3'], ['city', 'Beograd'], ['postal_code', '11000']]) await page.locator(`#${name}`).fill(value);
+            } else await page.locator('form').getByRole('radio').nth(1).check();
+            await submitForm(page);
+            await expect(page.getByRole('dialog').getByRole('button')).toBeVisible();
+        };
+        await order('delivery');
+        expect(await readCustomer(page)).toBeNull();
+        status = 201;
+        await order('pickup');
+        const saved = { ...details, email_address: 'test@example.invalid', address: '', apartment: '', city: '', postal_code: '' };
+        expect(await readCustomer(page)).toEqual(saved);
+        await order('delivery');
+        const delivered = { ...saved, address: 'Nova 15', apartment: '3', city: 'Beograd', postal_code: '11000' };
+        expect(await readCustomer(page)).toEqual(delivered);
+        await order('pickup'); // the address of the earlier delivery is kept
+        expect(await readCustomer(page)).toEqual(delivered);
+    });
+
+    test(`${locale}: damaged or blocked storage does not stop an order`, async ({ page }) => {
+        await page.addInitScript(() => {
+            const { getItem, setItem } = Storage.prototype;
+            Storage.prototype.getItem = function (key) { return key === 'customer' ? '{damaged' : getItem.call(this, key); };
+            Storage.prototype.setItem = function (key, value) { if (key === 'customer') throw new DOMException('Blocked', 'QuotaExceededError'); setItem.call(this, key, value); };
+        });
+        await page.goto(t.simple);
+        await addButton(page, locale).click();
+        await page.goto(t.checkout);
+        await page.locator('#email_address').fill('test@example.invalid');
         await submitForm(page);
-        await expect(page.locator('form').getByRole('alert')).toContainText(locale === 'sr' ? 'Provera email adrese nije uspela' : 'We could not check');
-        await page.route('**/customers/lookup', route => route.fulfill({ json: { exists: false } }));
+        for (const [name, value] of [['phone_number', '691112222'], ['first_name', 'Petar'], ['last_name', 'Petrović']]) await page.locator(`#${name}`).fill(value);
+        await page.locator('form').getByRole('radio').nth(1).check();
         await submitForm(page);
-        await expect(page.locator('#first_name')).toBeVisible();
+        await expect(page.getByRole('dialog')).toContainText(locale === 'sr' ? 'dogovorimo vreme preuzimanja' : 'arrange the pickup time');
     });
 }
 
