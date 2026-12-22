@@ -44,6 +44,7 @@ const Checkout = ({ locale }) => {
     const state = useContext(CartContext);
     const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
     const [orderFailed, setOrderFailed] = useState(false);
+    const [unavailable, setUnavailable] = useState([]); // Cart lines whose product the shop has deleted in the meantime
     const [emailChecked, setEmailChecked] = useState(false);
     const [returningCustomer, setReturningCustomer] = useState(false);
     const [lookupPending, setLookupPending] = useState(false);
@@ -159,7 +160,8 @@ const Checkout = ({ locale }) => {
             }
             values.phone_number = localPhone(values.phone_number, values.country_code);
             values.price = state.cart.subTotal;
-            values.order_lines = state.cart.order_lines.map((orderLine) => {
+            const orderLines = state.cart.order_lines;
+            values.order_lines = orderLines.map((orderLine) => {
 
                 const price = Number(orderLine.price) + calculateModifierPriceForOrderLine(orderLine);
 
@@ -173,6 +175,7 @@ const Checkout = ({ locale }) => {
                 }
             });
 
+            setUnavailable([]);
             try {
                 // The API sends emails before it responds; a short timeout would report a saved order as failed
                 await AxiosInstance.post('orders/create', {
@@ -183,7 +186,9 @@ const Checkout = ({ locale }) => {
                 setOrderFailed(false);
                 formik.resetForm({ values: initialFormValues });
                 formik.setErrors({});
-            } catch {
+            } catch (error) {
+                const errors = error.response?.status === 422 ? error.response.data?.errors ?? {} : {};
+                setUnavailable(orderLines.filter((_, index) => errors[`order_lines.${index}.product_id`]));
                 setOrderFailed(true);
             } finally {
                 setOpenConfirmationModal(true);
@@ -242,7 +247,7 @@ const Checkout = ({ locale }) => {
     return (
         <>
             {/* Unmounted on close: an interrupted closing animation could leave the dialog blocking the page */}
-            {openConfirmationModal && <ConfirmationModal setOpen={setOpenConfirmationModal} open locale={locale} failed={orderFailed} />}
+            {openConfirmationModal && <ConfirmationModal setOpen={setOpenConfirmationModal} open locale={locale} failed={orderFailed} unavailable={unavailable} />}
             <main>
                 <SummaryBar locale={locale} countryName={countryName} />
                 <div className="mx-auto flex max-w-site flex-col gap-6 px-4 pb-10 pt-6 lg:gap-8 lg:px-6 lg:pb-18 lg:pt-9">

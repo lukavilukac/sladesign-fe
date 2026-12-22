@@ -70,6 +70,12 @@ export const LangContent = {
         orderErrorTitle: 'Ooops! Greška u sistemu.',
         orderErrorDescription: 'Porudžbina nije potvrđena. Vaša korpa i podaci su sačuvani, pokušajte ponovo.',
         orderErrorButton: 'Nazad na porudžbinu',
+        unavailable: {
+            title: 'Nije više u prodaji',
+            description: 'Porudžbina nije poslata, jer u korpi imate nešto što više nije dostupno:',
+            saved: 'Vaši podaci su sačuvani.',
+            button: 'Izbaci iz korpe'
+        },
         loadError: {
             title: 'Strana trenutno ne može da se učita',
             text: 'Pokušajte ponovo za nekoliko trenutaka. Vaša korpa je sačuvana.',
@@ -264,6 +270,12 @@ export const LangContent = {
         orderErrorTitle: 'Oops! A system error occurred.',
         orderErrorDescription: 'Your order was not confirmed. Your cart and details are saved, please try again.',
         orderErrorButton: 'Back to checkout',
+        unavailable: {
+            title: 'No longer for sale',
+            description: 'Your order was not sent, because something in your cart is no longer available:',
+            saved: 'Your details are saved.',
+            button: 'Remove from cart'
+        },
         loadError: {
             title: 'This page cannot be loaded right now',
             text: 'Please try again in a few moments. Your cart is saved.',

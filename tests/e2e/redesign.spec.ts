@@ -453,6 +453,40 @@ for (const locale of locales) {
         expect(sent).toBe(1);
     });
 
+    test(`${locale}: a product deleted in the meantime is named and can be removed from the cart`, async ({ page }) => {
+        const sent: { order_lines: unknown[] }[] = [];
+        await page.route('**/orders/create', route => {
+            sent.push(route.request().postDataJSON());
+            return sent.length > 1 ? route.fulfill({ status: 201, json: [] }) : route.fulfill({
+                status: 422, json: { message: 'Invalid', errors: { 'order_lines.1.product_id': ['The selected product is invalid.'] } }
+            });
+        });
+        await page.goto(t.simple);
+        await addButton(page, locale).click();
+        await page.goto(t.product);
+        await addButton(page, locale).click();
+        await page.goto(t.checkout);
+        await page.locator('#email_address').fill('test@example.invalid');
+        await submitForm(page);
+        await chooseDelivery(page);
+        for (const [name, value] of Object.entries(order)) await page.locator(`#${name}`).fill(value);
+        await submitForm(page);
+
+        const dialog = page.getByRole('dialog');
+        await expect(dialog.getByRole('heading')).toHaveText(locale === 'sr' ? 'Nije više u prodaji' : 'No longer for sale');
+        await expect(dialog.getByRole('listitem')).toHaveText([t.productName]);
+        expect(await page.evaluate(noSideScroll)).toBe(true);
+        expect((await readCart(page)).order_lines).toHaveLength(2); // Nothing disappears before the customer agrees
+        await dialog.getByRole('button', { name: locale === 'sr' ? 'Izbaci iz korpe' : 'Remove from cart' }).click();
+        await expect(dialog).toHaveCount(0);
+        expect((await readCart(page)).order_lines.map((line: { name: string }) => line.name)).toEqual([t.simpleName]);
+        await expect(page.locator('#first_name')).toHaveValue(order.first_name);
+
+        await submitForm(page);
+        await expect(dialog.getByRole('heading')).toHaveText(locale === 'sr' ? 'Uspešna porudžbina!' : 'Successful order!');
+        expect(sent.map(data => data.order_lines.length)).toEqual([2, 1]);
+    });
+
     test(`${locale}: an emptied cart is not sent as an order`, async ({ page }) => {
         let sent = 0;
         await page.route('**/orders/create', route => { sent++; return route.fulfill({ json: {} }); });
