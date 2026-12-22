@@ -14,7 +14,7 @@ export const contact = {
 // Checkout: picking the order up in the shop. The same address is in the emails of the backend (Order::PICKUP_ADDRESS).
 export const pickupAddress = 'Jovana Cvijića 39, Novi Sad';
 
-// Benefits on the home and category pages, and the product page.
+// Benefits on the home and category pages.
 export const returnTerms: Localized = {
     sr: 'Povraćaj u roku od 14 dana od prijema. Slanje nazad plaća kupac.',
     en: 'Returns within 14 days of receipt. The customer pays the return postage.'
@@ -57,17 +57,13 @@ Porudžbinu možete i sami da preuzmete, bez troška dostave. Adresa je Jovana C
 
 Javićemo vam se da dogovorimo vreme. Sačekajte naš poziv ili poruku pre dolaska.
 
-Plaćate gotovinom pri preuzimanju ili prenosom na račun pre dolaska. Broj računa dobijate kada se dogovorimo.
+Plaćate gotovinom pri preuzimanju ili prenosom na račun. Broj računa dobijate kada se dogovorimo.
 
-Porudžbinu čuvamo 7 dana od dana poručivanja. Ako je do tada ne preuzmete, otkazujemo je i vraćamo novac ako ste ga uplatili.
+## Odustajanje od kupovine i povraćaj
 
-Pravo na odustanak od kupovine i pravo na reklamaciju imate i kada porudžbinu preuzmete lično. Rokovi koji teku od prijema ili isporuke tada se računaju od dana preuzimanja.
+Od kupovine možete da odustanete u roku od 14 dana od dana kada ste primili proizvod, bez navođenja razloga.
 
-## Odustanak od kupovine i povraćaj
-
-Od kupovine možete da odustanete u roku od 14 dana od dana kada ste primili proizvod, bez navođenja razloga. Ako proizvodi iz iste porudžbine stižu odvojeno, rok se računa od prijema poslednjeg.
-
-Pre isteka tog roka pošaljite izjavu o odustanku na sladesignns@gmail.com. Možete da iskoristite obrazac sa dna ove strane ili da nam to jasno napišete svojim rečima.
+Pre isteka tog roka pošaljite izjavu o odustajanju na sladesignns@gmail.com. Možete da iskoristite obrazac sa dna ove strane ili da nam to jasno napišete svojim rečima.
 
 Proizvod pošaljite nazad, ili ga po dogovoru donesite na adresu Jovana Cvijića 39, Novi Sad, najkasnije 14 dana od dana kada ste poslali izjavu. Trošak slanja nazad plaćate vi.
 
@@ -75,7 +71,7 @@ Proizvod treba da bude nekorišćen i u originalnom pakovanju. Možete da ga pog
 
 ## Vraćanje novca
 
-Vraćamo vam cenu proizvoda i trošak dostave koji ste platili, najkasnije 14 dana od dana kada primimo izjavu o odustanku. Sa isplatom možemo da sačekamo dok proizvod ne stigne ili dok nam ne pošaljete dokaz da ste ga poslali.
+Vraćamo vam cenu proizvoda i trošak dostave koji ste platili, najkasnije 14 dana od dana kada primimo izjavu o odustajanju. Sa isplatom možemo da sačekamo dok proizvod ne stigne ili dok nam ne pošaljete dokaz da ste ga poslali.
 
 Novac vraćamo na isti način na koji ste platili, ili na drugi način ako se sa tim izričito složite, na primer na tekući račun. Vraćanje novca vam ne naplaćujemo.
 
@@ -93,7 +89,7 @@ Ako je proizvod oštećen, neispravan ili nije ono što ste poručili, pišite n
 
 Prijem reklamacije potvrđujemo emailom. Trudimo se da odgovorimo istog dana, a najkasnije u roku od 8 dana. Reklamaciju rešavamo najkasnije u roku od 15 dana od dana kada ste je podneli.
 
-Po zakonu odgovaramo za nesaobraznost proizvoda koja se pojavi u roku od dve godine od isporuke. Možete da tražite besplatnu popravku ili zamenu, umanjenje cene ili raskid ugovora, pod uslovima iz zakona. Ako se nedostatak pojavi u prvih 30 dana od isporuke, možete odmah da birate između zamene, umanjenja cene i raskida ugovora.
+Za nesaobraznost proizvoda odgovaramo u skladu sa zakonom.
 
 Troškove slanja zbog opravdane reklamacije plaćamo mi. Originalno pakovanje nije uslov za reklamaciju.
 
@@ -111,7 +107,7 @@ Sadržaj korpe čuva se u vašem pregledaču.
 
 Možete da tražite uvid u svoje podatke, njihovu ispravku ili brisanje na sladesignns@gmail.com. Imate i pravo na pritužbu Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti.
 
-## Obrazac za odustanak od ugovora
+## Obrazac za odustajanje od ugovora
 
 Popunite ga i pošaljite na sladesignns@gmail.com samo ako želite da odustanete od kupovine.
 
@@ -157,15 +153,11 @@ You can also pick up the order yourself, without a delivery cost. The address is
 
 We will contact you to arrange the time. Please wait for our call or message before you come.
 
-You pay in cash at pickup or by bank transfer before you come. You get the account number when we arrange the time.
-
-We keep the order for 7 days from the day it was placed. If you do not pick it up by then, we cancel it and return the money if you have paid it.
-
-You can also cancel the purchase or make a complaint when you pick up the order yourself. The periods that start on receipt or delivery then start on the day of pickup.
+You pay in cash at pickup or by bank transfer. You get the account number when we arrange the time.
 
 ## Cancelling a purchase and returns
 
-You can cancel a purchase within 14 days of the day you received the product, without giving a reason. If products from one order arrive separately, the period starts when the last one arrives.
+You can cancel a purchase within 14 days of the day you received the product, without giving a reason.
 
 Before the period ends, send a cancellation statement to sladesignns@gmail.com. You can use the form at the bottom of this page or tell us clearly in your own words.
 
@@ -193,7 +185,7 @@ If a product is damaged, faulty or not what you ordered, write to us at sladesig
 
 We confirm by email that we have received the complaint. We try to answer the same day, and answer within 8 days at the latest. We resolve the complaint no later than 15 days after you made it.
 
-By law we are responsible for a lack of conformity that appears within two years of delivery. You can ask for a free repair or replacement, a lower price or the termination of the contract, under the conditions set by law. If the defect appears within the first 30 days of delivery, you can choose right away between a replacement, a lower price and termination.
+We are responsible for any lack of conformity of the product in accordance with the law.
 
 We pay the postage for a justified complaint. The original packaging is not required for a complaint.
 

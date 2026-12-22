@@ -97,10 +97,6 @@ export const LangContent = {
             previous: 'Prethodna slika',
             next: 'Sledeća slika'
         },
-        productFacts: {
-            delivery: 'Dostava 550 RSD, besplatna od 6.000 RSD u Srbiji, ili besplatno preuzimanje u Novom Sadu',
-            payment: 'Plaćanje pouzećem, kada paket stigne'
-        },
         returnsPossible: 'Ako vam proizvod ne odgovara, nudimo mogućnost povraćaja.',
         browseCategories: 'Pogledaj kategorije',
         cart: {
@@ -147,7 +143,7 @@ export const LangContent = {
                 when: 'radnim danom po dogovoru',
                 arrange: 'Javićemo vam se da dogovorimo vreme. Sačekajte naš poziv ili poruku pre dolaska.',
                 noteHint: 'Na primer, koji dan i vreme vam odgovaraju.',
-                payment: 'Plaćate gotovinom pri preuzimanju ili prenosom na račun pre dolaska.',
+                payment: 'Plaćate gotovinom pri preuzimanju ili prenosom na račun.',
                 orderTerms: ['Porudžbina vas obavezuje na plaćanje. Slanjem prihvatate', 'uslove korišćenja']
             },
             sending: 'Šaljemo…',
@@ -295,10 +291,6 @@ export const LangContent = {
             previous: 'Previous image',
             next: 'Next image'
         },
-        productFacts: {
-            delivery: 'Delivery 550 RSD, free from 6.000 RSD in Serbia, or free pickup in Novi Sad',
-            payment: 'Cash on delivery, when the package arrives'
-        },
         returnsPossible: 'If the product does not suit you, we offer a return option.',
         browseCategories: 'Browse categories',
         cart: {
@@ -345,7 +337,7 @@ export const LangContent = {
                 when: 'on working days by arrangement',
                 arrange: 'We will contact you to arrange the time. Please wait for our call or message before you come.',
                 noteHint: 'For example, the day and time that suit you.',
-                payment: 'You pay in cash at pickup or by bank transfer before you come.',
+                payment: 'You pay in cash at pickup or by bank transfer.',
                 orderTerms: ['The order obliges you to pay. By placing it you accept the', 'terms of use']
             },
             sending: 'Sending…',

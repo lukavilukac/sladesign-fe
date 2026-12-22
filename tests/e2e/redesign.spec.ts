@@ -473,7 +473,7 @@ for (const locale of locales) {
             await expect(page.getByRole('navigation', { name: t.navigation })).toBeVisible();
             await expect(page.locator('html')).toHaveAttribute('lang', locale === 'sr' ? 'sr-Latn' : 'en');
             await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-            expect(await page.getByRole('heading', { level: 1 }).evaluate(element => getComputedStyle(element).fontFamily)).toContain('Bodoni Moda');
+            expect(await page.getByRole('heading', { level: 1 }).evaluate(element => getComputedStyle(element).fontFamily)).toContain('Inter');
             const text = await page.locator('body').innerText();
             expect(text).not.toMatch(/\[[A-ZČĆŠŽĐ :]+\]|undefined|NaN|\brsd\b/);
             expect(text).not.toMatch(/dugoročn|long-term|prirodn\w* materijal|natural materials/i);
@@ -488,7 +488,7 @@ for (const locale of locales) {
         await expect(page.getByRole('main').getByRole('link', { name: /Post Express/ })).toHaveAttribute('href', /^http:\/\/www\.postexpress\.rs\/.+cenovnik/);
         await expect(page.getByRole('main').getByRole('link', { name: locale === 'sr' ? 'sajtu Pošte Srbije' : 'Serbian post office website' }))
             .toHaveAttribute('href', `https://www.posta.rs/${locale === 'sr' ? 'lat' : 'eng'}/alati/pracenje-posiljke.aspx`);
-        await expect(page.getByRole('main')).toContainText(locale === 'sr' ? 'tada se računaju od dana preuzimanja' : 'then start on the day of pickup');
+        await expect(page.getByRole('main')).toContainText(locale === 'sr' ? 'Za nesaobraznost proizvoda odgovaramo u skladu sa zakonom.' : 'responsible for any lack of conformity');
     });
 
     test(`${locale}: nothing overflows a 320px screen`, async ({ page }) => {

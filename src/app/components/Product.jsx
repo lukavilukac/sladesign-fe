@@ -1,7 +1,6 @@
 'use client'
 
 import { useContext, useState } from 'react';
-import { ArrowUturnLeftIcon, BanknotesIcon, TruckIcon } from '@heroicons/react/24/outline';
 import Breadcrumbs from '@/app/components/Breadcrumbs';
 import Button from '@/app/components/Button';
 import Modifiers from '@/app/components/Modifiers';
@@ -10,7 +9,7 @@ import { CartContext } from '@/app/context/CartContext';
 import { toCartProduct, withModifier } from '@/app/helpers/cartProduct';
 import { formatPrice } from '@/app/helpers/formatPrice';
 import { useAdded } from '@/app/helpers/useAdded';
-import { getAddToCartString, getReturnTerms, getTexts } from '@/app/Lang/LangHelper';
+import { getAddToCartString, getTexts } from '@/app/Lang/LangHelper';
 
 const Product = ({ product, locale }) => {
     const { add, openCart } = useContext(CartContext);
@@ -24,12 +23,6 @@ const Product = ({ product, locale }) => {
         showAdded();
         setCanOpenCart(true);
     };
-
-    const facts = [
-        { icon: TruckIcon, text: texts.productFacts.delivery },
-        { icon: BanknotesIcon, text: texts.productFacts.payment },
-        { icon: ArrowUturnLeftIcon, text: getReturnTerms(locale) }
-    ];
 
     return (
         <main className="mx-auto flex max-w-site flex-col gap-6 pb-10 lg:px-6 lg:pb-18 lg:pt-7">
@@ -56,15 +49,6 @@ const Product = ({ product, locale }) => {
                         <span role="status" className="sr-only">{added ? `${texts.addedToCart}: ${product.name}` : ''}</span>
                         {canOpenCart && <Button variant="secondary" size="lg" onClick={openCart} className="w-full">{texts.goToCart}</Button>}
                     </div>
-
-                    <ul role="list" className="flex flex-col gap-3 border-t border-line pt-5 text-small">
-                        {facts.map(({ icon: Icon, text }) => (
-                            <li key={text} className="flex items-start gap-3">
-                                <Icon className="h-[1.375rem] w-[1.375rem] flex-none" aria-hidden="true" />
-                                <span>{text}</span>
-                            </li>
-                        ))}
-                    </ul>
 
                     {product.description && (
                         <section className="flex flex-col gap-2.5 border-t border-line pt-5">
