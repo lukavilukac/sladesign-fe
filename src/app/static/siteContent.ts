@@ -14,12 +14,6 @@ export const contact = {
 // Checkout: picking the order up in the shop. The same address is in the emails of the backend (Order::PICKUP_ADDRESS).
 export const pickupAddress = 'Jovana Cvijića 39, Novi Sad';
 
-// Benefits on the home and category pages.
-export const returnTerms: Localized = {
-    sr: 'Povraćaj u roku od 14 dana od prijema. Slanje nazad plaća kupac.',
-    en: 'Returns within 14 days of receipt. The customer pays the return postage.'
-};
-
 // Pages /uslovi-koriscenja and /terms, with links in the footer and at checkout.
 // An empty line starts a new paragraph, "## " a heading, and [text](address) is a link. Based on the Serbian Consumer Protection Act
 // (Službeni glasnik RS 35/2026): the 14 days, the refund and the complaint deadlines are its minimum.

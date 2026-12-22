@@ -1,13 +1,8 @@
-import { getReturnTerms, getTexts } from '@/app/Lang/LangHelper';
+import { getTexts } from '@/app/Lang/LangHelper';
 
 const Stimilation = ({ locale }) => {
     const texts = getTexts(locale).benefits;
-    const items = [
-        texts.delivery,
-        texts.payment,
-        texts.handmade,
-        { name: texts.returnsTitle, description: getReturnTerms(locale) }
-    ];
+    const items = [texts.delivery, texts.payment, texts.handmade];
 
     return (
         <section aria-label={texts.label} className="border-y border-line">

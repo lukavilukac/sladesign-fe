@@ -103,7 +103,6 @@ export const LangContent = {
             previous: 'Prethodna slika',
             next: 'Sledeća slika'
         },
-        returnsPossible: 'Ako vam proizvod ne odgovara, nudimo mogućnost povraćaja.',
         browseCategories: 'Pogledaj kategorije',
         cart: {
             title: 'Korpa',
@@ -181,11 +180,10 @@ export const LangContent = {
             imageAlt: 'Devojčica sa cvetnom trakom za kosu'
         },
         benefits: {
-            label: 'Dostava, plaćanje i povraćaj',
+            label: 'Dostava, plaćanje i izrada',
             delivery: { name: 'Dostava 550 RSD', description: 'Post Express, od 1 do 5 radnih dana. Besplatna od 6.000 RSD u Srbiji. Ili besplatno lično preuzimanje u Novom Sadu.' },
             payment: { name: 'Plaćanje pouzećem', description: 'Plaćate kada paket stigne.' },
-            handmade: { name: 'Ručni rad', description: 'Svaki detalj dizajnira i izrađuje Slavica.' },
-            returnsTitle: 'Povraćaj'
+            handmade: { name: 'Ručni rad', description: 'Svaki detalj dizajnira i izrađuje Slavica.' }
         },
         footer: {
             label: 'Podnožje',
@@ -303,7 +301,6 @@ export const LangContent = {
             previous: 'Previous image',
             next: 'Next image'
         },
-        returnsPossible: 'If the product does not suit you, we offer a return option.',
         browseCategories: 'Browse categories',
         cart: {
             title: 'Cart',
@@ -381,11 +378,10 @@ export const LangContent = {
             imageAlt: 'Girl with a floral headband'
         },
         benefits: {
-            label: 'Delivery, payment and returns',
+            label: 'Delivery, payment and handmade work',
             delivery: { name: 'Delivery 550 RSD', description: 'Post Express, 1 to 5 working days. Free from 6.000 RSD in Serbia. Or free pickup in Novi Sad.' },
             payment: { name: 'Cash on delivery', description: 'You pay when the package arrives.' },
-            handmade: { name: 'Handmade', description: 'Every detail is designed and made by Slavica.' },
-            returnsTitle: 'Returns'
+            handmade: { name: 'Handmade', description: 'Every detail is designed and made by Slavica.' }
         },
         footer: {
             label: 'Footer',
