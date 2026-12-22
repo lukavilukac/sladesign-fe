@@ -392,6 +392,36 @@ for (const locale of locales) {
         expect(await readCustomer(page)).toEqual(delivered);
     });
 
+    test(`${locale}: too many orders are explained and only a bot fills in the hidden field`, async ({ page }) => {
+        const sent: { subject: string }[] = [];
+        await page.route('**/orders/create', route => {
+            sent.push(route.request().postDataJSON());
+            return route.fulfill({ status: 429, json: {} });
+        });
+        await page.goto(t.simple);
+        await addButton(page, locale).click();
+        await page.goto(t.checkout);
+        await page.locator('#email_address').fill('test@example.invalid');
+        await submitForm(page);
+        for (const [name, value] of [['phone_number', '691112222'], ['first_name', 'Petar'], ['last_name', 'Petrović']]) await page.locator(`#${name}`).fill(value);
+        await page.locator('form').getByRole('radio').nth(1).check();
+        const trap = page.locator('input[name="subject"]');
+        await expect(trap).not.toBeInViewport();
+        await expect(page.getByRole('textbox', { name: 'Subject' })).toHaveCount(0); // hidden from screen readers too
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
+        await submitForm(page);
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toContainText(locale === 'sr' ? 'Previše pokušaja' : 'Too many attempts');
+        await dialog.getByRole('button').click();
+        await expect(dialog).toHaveCount(0);
+        await expect(page.locator('#first_name')).toHaveValue('Petar');
+        expect((await readCart(page)).order_lines).toHaveLength(1);
+        await trap.evaluate((input: HTMLInputElement) => { input.value = 'Cheap offers'; });
+        await submitForm(page);
+        await expect(dialog.getByRole('button')).toBeVisible();
+        expect(sent.map(data => data.subject)).toEqual(['', 'Cheap offers']);
+    });
+
     test(`${locale}: damaged or blocked storage does not stop an order`, async ({ page }) => {
         await page.addInitScript(() => {
             const { getItem, setItem } = Storage.prototype;

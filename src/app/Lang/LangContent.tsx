@@ -67,6 +67,10 @@ export const LangContent = {
         orderErrorTitle: 'Ooops! Greška u sistemu.',
         orderErrorDescription: 'Porudžbina nije potvrđena. Vaša korpa i podaci su sačuvani, pokušajte ponovo.',
         orderErrorButton: 'Nazad na porudžbinu',
+        tooManyOrders: {
+            title: 'Previše pokušaja',
+            description: 'Porudžbina nije poslata. Vaša korpa i podaci su sačuvani. Pokušajte ponovo malo kasnije ili nam pišite na sladesignns@gmail.com.'
+        },
         unavailable: {
             title: 'Nije više u prodaji',
             description: 'Porudžbina nije poslata, jer u korpi imate nešto što više nije dostupno:',
@@ -263,6 +267,10 @@ export const LangContent = {
         orderErrorTitle: 'Oops! A system error occurred.',
         orderErrorDescription: 'Your order was not confirmed. Your cart and details are saved, please try again.',
         orderErrorButton: 'Back to checkout',
+        tooManyOrders: {
+            title: 'Too many attempts',
+            description: 'Your order was not sent. Your cart and details are saved. Please try again a little later or write to us at sladesignns@gmail.com.'
+        },
         unavailable: {
             title: 'No longer for sale',
             description: 'Your order was not sent, because something in your cart is no longer available:',

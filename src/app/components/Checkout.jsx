@@ -45,6 +45,7 @@ const Checkout = ({ locale }) => {
     const state = useContext(CartContext);
     const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
     const [orderFailed, setOrderFailed] = useState(false);
+    const [tooManyOrders, setTooManyOrders] = useState(false);
     const [unavailable, setUnavailable] = useState([]); // Cart lines whose product the shop has deleted in the meantime
     const [emailChecked, setEmailChecked] = useState(false);
     const [returningCustomer, setReturningCustomer] = useState(false);
@@ -141,10 +142,12 @@ const Checkout = ({ locale }) => {
             });
 
             setUnavailable([]);
+            setTooManyOrders(false);
             try {
                 // The API sends emails before it responds; a short timeout would report a saved order as failed
                 await AxiosInstance.post('orders/create', {
                     ...values,
+                    subject: formRef.current.elements.subject.value,
                     delivery_method: deliveryMethod,
                     ...(isPickup && { address: '', apartment: '', city: '', postal_code: '' })
                 }, { timeout: 60000 });
@@ -155,6 +158,7 @@ const Checkout = ({ locale }) => {
             } catch (error) {
                 const errors = error.response?.status === 422 ? error.response.data?.errors ?? {} : {};
                 setUnavailable(orderLines.filter((_, index) => errors[`order_lines.${index}.product_id`]));
+                setTooManyOrders(error.response?.status === 429);
                 setOrderFailed(true);
             } finally {
                 setOpenConfirmationModal(true);
@@ -238,13 +242,17 @@ const Checkout = ({ locale }) => {
     return (
         <>
             {/* Unmounted on close: an interrupted closing animation could leave the dialog blocking the page */}
-            {openConfirmationModal && <ConfirmationModal setOpen={setOpenConfirmationModal} open locale={locale} failed={orderFailed} unavailable={unavailable} />}
+            {openConfirmationModal && <ConfirmationModal setOpen={setOpenConfirmationModal} open locale={locale} failed={orderFailed} unavailable={unavailable} tooMany={tooManyOrders} />}
             <main>
                 <SummaryBar locale={locale} countryName={countryName} />
                 <div className="mx-auto flex max-w-site flex-col gap-6 px-4 pb-10 pt-6 lg:gap-8 lg:px-6 lg:pb-18 lg:pt-9">
                     <h1 className="font-display text-title-sm font-medium lg:text-title">{page.title}</h1>
                     <div className="lg:flex lg:items-start lg:gap-12 xl:gap-20">
                         <form ref={formRef} noValidate onSubmit={formik.handleSubmit} className="mx-auto flex min-w-0 max-w-xl flex-auto flex-col gap-8 lg:mx-0 lg:max-w-none lg:gap-9">
+                            {/* A trap for bots: nobody sees this field, and the API rejects an order that has it filled in */}
+                            <div aria-hidden="true" className="absolute -left-[9999px]">
+                                <label>Subject <input type="text" name="subject" tabIndex={-1} autoComplete="off" /></label>
+                            </div>
                             <section aria-label={emailChecked ? undefined : page.contact} aria-labelledby={emailChecked ? 'contact-heading' : undefined} className="flex flex-col gap-5">
                                 {emailChecked && (
                                     <div className="flex flex-wrap items-baseline justify-between gap-x-4">

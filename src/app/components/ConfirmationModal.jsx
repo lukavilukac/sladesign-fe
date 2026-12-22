@@ -14,9 +14,10 @@ import {
     getTexts
 } from '@/app/Lang/LangHelper';
 
-const ConfirmationModal = ({ setOpen, open, locale, failed = false, unavailable = [] }) => {
+const ConfirmationModal = ({ setOpen, open, locale, failed = false, unavailable = [], tooMany = false }) => {
     const { destroy, isPickup, remove } = useContext(CartContext);
-    const gone = getTexts(locale).unavailable;
+    const texts = getTexts(locale);
+    const gone = texts.unavailable;
     const Icon = failed ? ExclamationTriangleIcon : CheckIcon;
 
     const handleClose = () => {
@@ -40,7 +41,7 @@ const ConfirmationModal = ({ setOpen, open, locale, failed = false, unavailable 
                             <Icon className="h-7 w-7 stroke-2" aria-hidden="true" />
                         </span>
                         <DialogTitle className="mt-1 font-display text-section font-medium">
-                            {unavailable.length > 0 ? gone.title : failed ? getOrderErrorTitle(locale) : getConfirmationTitle(locale)}
+                            {unavailable.length > 0 ? gone.title : tooMany ? texts.tooManyOrders.title : failed ? getOrderErrorTitle(locale) : getConfirmationTitle(locale)}
                         </DialogTitle>
                         {unavailable.length > 0 ? <div className="mb-2 flex w-full flex-col gap-3 text-muted">
                             <p>{gone.description}</p>
@@ -49,7 +50,7 @@ const ConfirmationModal = ({ setOpen, open, locale, failed = false, unavailable 
                             </ul>
                             <p>{gone.saved}</p>
                         </div> : <p className="mb-2 text-muted">
-                            {failed ? getOrderErrorDescription(locale) : isPickup ? getTexts(locale).pickupConfirmation : getConfirmationDescription(locale)}
+                            {tooMany ? texts.tooManyOrders.description : failed ? getOrderErrorDescription(locale) : isPickup ? texts.pickupConfirmation : getConfirmationDescription(locale)}
                         </p>}
                         <Button size="md" className="w-full" onClick={handleClose}>
                             {unavailable.length > 0 ? gone.button : failed ? getOrderErrorButton(locale) : getConfirmationPageButton(locale)}
