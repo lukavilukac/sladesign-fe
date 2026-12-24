@@ -55,7 +55,7 @@ Plaćate gotovinom pri preuzimanju ili prenosom na račun. Broj računa dobijate
 
 ## Odustajanje od kupovine
 
-Od kupovine možete da odustanete u roku od 14 dana od prijema proizvoda, bez navođenja razloga. Pošaljite obrazac sa dna ove strane ili svoju izjavu na sladesignns@gmail.com, a proizvod vratite najkasnije 14 dana posle toga na adresu Jovana Cvijića 39, Novi Sad. Trošak vraćanja plaćate vi. Novac vraćamo u zakonskom roku.
+Od kupovine možete da odustanete u roku od 14 dana od prijema proizvoda, bez navođenja razloga. Pošaljite obrazac sa dna ove strane ili svoju izjavu na sladesignns@gmail.com, a proizvod vratite najkasnije 14 dana posle toga na adresu Jovana Cvijića 39, Novi Sad. Trošak vraćanja plaćate vi. Proizvod možete da pogledate i probate kao u prodavnici. Ako je nošen, opran, oštećen ili korišćen više od toga, odgovarate za njegovu umanjenu vrednost. Novac vraćamo u zakonskom roku.
 
 ## Proizvodi po meri
 
@@ -135,7 +135,7 @@ You pay in cash at pickup or by bank transfer. You get the account number when w
 
 ## Cancelling a purchase
 
-You can cancel a purchase within 14 days of receiving the product, without giving a reason. Send the form at the bottom of this page or your own statement to sladesignns@gmail.com, and return the product no later than 14 days after that to Jovana Cvijića 39, Novi Sad. You pay the return postage. We refund you within the period set by law.
+You can cancel a purchase within 14 days of receiving the product, without giving a reason. Send the form at the bottom of this page or your own statement to sladesignns@gmail.com, and return the product no later than 14 days after that to Jovana Cvijića 39, Novi Sad. You pay the return postage. You may look at the product and try it on as you would in a shop. If it has been worn, washed, damaged or used more than that, you are responsible for its reduced value. We refund you within the period set by law.
 
 ## Made-to-order products
 
