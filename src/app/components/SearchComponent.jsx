@@ -4,6 +4,7 @@ import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import AxiosInstance from '@/app/api/AxiosInstance';
 import Button from '@/app/components/Button';
 import ShopImage from '@/app/components/ShopImage';
+import { keepMarks } from '@/app/helpers/link';
 import { getClose, getTexts } from '@/app/Lang/LangHelper';
 
 const MIN_LENGTH = 2;
@@ -54,7 +55,7 @@ const SearchComponent = ({ locale, buttonClassName }) => {
             <DialogBackdrop transition className="fixed inset-0 bg-ink/60 transition-opacity duration-200 data-[closed]:opacity-0" />
             <div className="fixed inset-0 overflow-y-auto sm:px-6 sm:py-20">
                 <DialogPanel transition className="mx-auto w-full max-w-2xl bg-white transition-opacity duration-200 data-[closed]:opacity-0">
-                    <Combobox onChange={(item) => { if (item) window.location.href = item.href; }}>
+                    <Combobox onChange={(item) => { if (item) window.location.href = keepMarks(item.href); }}>
                         <div className="flex items-center gap-1 border-b border-line py-1.5 pl-4 pr-1.5">
                             <MagnifyingGlassIcon className="h-5 w-5 flex-none text-muted" aria-hidden="true" />
                             <ComboboxInput

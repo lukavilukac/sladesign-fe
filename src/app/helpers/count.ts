@@ -1,8 +1,9 @@
 import AxiosInstance from '@/app/api/AxiosInstance';
+import { linkMarks } from '@/app/helpers/link';
 
 // Anonymous totals for the owner of the shop. Nothing that could recognize a visitor is stored on the device or sent.
 type Details = {
-    visit: Record<string, string>,
+    visit: { referrer: string },
     view_product: { product_id: number },
     add_to_cart: { product_id: number, detail: 'card' | 'product' },
     view_cart: { detail: 'header' | 'product' | 'checkout' },
@@ -27,12 +28,21 @@ export const count = <Event extends keyof Details>(event: Event, details: Detail
         // As plain text it needs no permission request first; keepalive lets it finish when the page is left.
         fetch(`${AxiosInstance.defaults.baseURL}/stats`, {
             method: 'POST',
-            body: JSON.stringify({ event, ...details }),
+            body: JSON.stringify({ event, ...details, ...linkMarks() }),
             credentials: 'omit',
             keepalive: true
         }).catch(() => {});
     } catch {
         // Counting must never disturb shopping
+    }
+};
+
+// Sent with an order, only to be added to the totals of the link. Without it the API does not count the order.
+export const countedLink = () => {
+    try {
+        return isCounted() ? linkMarks() : undefined;
+    } catch {
+        return undefined;
     }
 };
 
@@ -55,8 +65,6 @@ const referringHost = () => {
 export const countVisit = () => {
     const referrer = referringHost();
     if (!isNewView() || referrer === window.location.hostname) return;
-    const params = new URLSearchParams(window.location.search);
-    const utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].map(name => [name, params.get(name) ?? '']);
 
-    count('visit', { ...Object.fromEntries(utm), referrer });
+    count('visit', { referrer });
 };
