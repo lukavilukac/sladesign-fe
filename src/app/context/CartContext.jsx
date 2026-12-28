@@ -2,6 +2,7 @@
 
 import {createContext, useEffect, useRef, useState} from 'react';
 import {countries} from "@/app/static/countries";
+import { uuid } from '@/app/helpers/uuid';
 
 export const FREE_SHIPPING_FROM = 6000;
 
@@ -13,12 +14,15 @@ const initState = {
     add: (_product) => {},
     remove: (_product) => {},
     updateQuantity: (_quantity, _productId) => {},
-    destroy: () => {},
+    clear: () => {},
+    getCheckoutId: () => '',
     recalculateShippingPrice: (_countryName) => {},
     getShippingPrice: (_countryName) => 0,
     getItemCount: () => 0,
     getOrderLinePrice: (_orderLine) => 0
 }
+
+const emptyCart = { order_lines: [], subTotal: 0 };
 
 export const CartContext = createContext(initState)
 
@@ -49,10 +53,7 @@ const CartProvider = ({ children }) => {
 
     useEffect(() => {
         const cartFromLs = localStorage.getItem('cart');
-        setCartAndUpdateLS(cartFromLs ? JSON.parse(cartFromLs) : {
-            order_lines: [],
-            subTotal: 0
-        })
+        setCartAndUpdateLS(cartFromLs ? JSON.parse(cartFromLs) : emptyCart)
     }, []);
 
     const add = (newOrderLine) => {
@@ -107,10 +108,13 @@ const CartProvider = ({ children }) => {
         });
     }
 
-    const destroy = () => {
-        latestCart.current = initState.cart;
-        setCart(initState.cart);
-        localStorage.setItem('cart', '');
+    const clear = () => setCartAndUpdateLS(emptyCart);
+
+    // Stays with the cart until the order succeeds, also after a reload, so that the API recognizes an order that is sent again.
+    const getCheckoutId = () => {
+        if (!latestCart.current.checkout_id) setCartAndUpdateLS({ ...latestCart.current, checkout_id: uuid() });
+
+        return latestCart.current.checkout_id;
     }
 
     return (
@@ -126,7 +130,8 @@ const CartProvider = ({ children }) => {
                 add,
                 remove,
                 updateQuantity,
-                destroy,
+                clear,
+                getCheckoutId,
                 recalculateShippingPrice,
                 getDeliveryPrice,
                 getShippingPrice,

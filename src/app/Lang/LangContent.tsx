@@ -83,6 +83,7 @@ export const LangContent = {
             retry: 'Pokušaj ponovo'
         },
         confirmationTitle: "Uspešna porudžbina!",
+        orderNumber: 'Broj porudžbine',
         confirmationDescription: "Hvala vam na porudžbini! Primili smo vašu porudžbinu i uskoro ćemo je obraditi.",
         pickupConfirmation: 'Hvala vam na porudžbini! Javićemo vam se da dogovorimo vreme preuzimanja.',
         confirmationPageButton: "Nazad na početnu stranu",
@@ -283,6 +284,7 @@ export const LangContent = {
             retry: 'Try again'
         },
         confirmationTitle: "Successful order!",
+        orderNumber: 'Order number',
         confirmationDescription: "Thank you for your order! We've received your order, and we'll process it shortly.",
         pickupConfirmation: 'Thank you for your order! We will contact you to arrange the pickup time.',
         confirmationPageButton: "Back to home page",

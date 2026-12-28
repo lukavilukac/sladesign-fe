@@ -9,7 +9,7 @@ export const test = base.extend({
             const url = new URL(route.request().url());
             if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return route.continue();
             if (['app.sladesignshop.com', 'admin.sladesignshop.com'].includes(url.hostname) && url.pathname.startsWith('/api/')) {
-                if (route.request().method() !== 'GET') return route.fulfill({ status: 200, json: { id: 'test-order' } });
+                if (route.request().method() !== 'GET') return route.fulfill({ status: 200, json: { order_number: 'K7M4X' } });
                 return route.fulfill({ json: apiResponse(url.pathname, route.request().headers().locale) });
             }
             return route.abort();

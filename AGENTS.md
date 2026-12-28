@@ -124,6 +124,8 @@ order line quantities, product IDs, modifier IDs, and `delivery_method`
 Serbian law requires the customer to agree to the delivery cost. Do not submit real orders
 as a smoke test; use mocked requests or a deliberately configured test backend.
 Do not log customer contact/address information or commit credentials.
+`checkout_id` stays with the cart until the order succeeds: the API answers a repeated order
+with the saved one. The cart is emptied as soon as the API confirms the order.
 
 Cart lines distinguish products by both ID and selected modifiers. Preserve
 modifier prices, quantities, subtotal calculations, the `cart` localStorage

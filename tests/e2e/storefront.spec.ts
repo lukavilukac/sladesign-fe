@@ -249,6 +249,7 @@ for (const locale of locales) {
             const body = (await request).postDataJSON();
             expect(body.order_lines).toEqual([{ price: 1100, quantity: 3, product_id: 9001, modifier_ids: [101] }]);
             expect(body.price).toBe(3300);
+            expect(body.checkout_id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
             await expect(page.getByRole('heading', { name: orderFails
                 ? (locale === 'sr' ? 'Ooops! Greška u sistemu.' : 'Oops! A system error occurred.')
                 : (locale === 'sr' ? 'Uspešna porudžbina!' : 'Successful order!') })).toBeVisible();
@@ -264,6 +265,8 @@ for (const locale of locales) {
                 expect((await retry).postDataJSON()).toEqual(body);
                 await expect(page.getByRole('heading', { name: locale === 'sr' ? 'Uspešna porudžbina!' : 'Successful order!' })).toBeVisible();
             }
+            await expect(page.getByText(locale === 'sr' ? 'Broj porudžbine: K7M4X' : 'Order number: K7M4X')).toBeVisible();
+            await expect.poll(async () => (await cart()).order_lines?.length).toBe(0); // Before the confirmation is closed
             await page.getByRole('button', { name: locale === 'sr' ? 'Nazad na početnu stranu' : 'Back to home page' }).click();
             await page.waitForURL(url => url.pathname === home);
             await expect.poll(async () => (await cart()).order_lines?.length).toBe(0);
@@ -487,6 +490,41 @@ for (const locale of locales) {
         await expect.poll(async () => (await cart()).subTotal).toBe(0);
     });
 }
+
+test('an order keeps its checkout ID through a failure and a reload, and the next one gets a new ID', async ({ page }) => {
+    const sent: { checkout_id: string }[] = [];
+    await page.route('**/orders/create', route => {
+        sent.push(route.request().postDataJSON());
+        return sent.length === 1 ? route.abort('connectionreset') : route.fulfill({ status: 200, json: { order_number: 'K7M4X' } });
+    });
+    const order = async () => {
+        await page.goto('/checkout');
+        await page.locator('#email_address').fill('test@example.invalid');
+        await submitForm(page);
+        await chooseDelivery(page);
+        const values = { phone_number: '123456789', first_name: 'Test', last_name: 'Customer', address: 'Synthetic street 1', city: 'Test City', postal_code: '11000' };
+        for (const [name, value] of Object.entries(values)) await page.locator(`#${name}`).fill(value);
+        await submitForm(page);
+    };
+    const add = async () => {
+        await page.goto('/product/test-simple');
+        await addButton(page, 'en').click();
+    };
+    await add();
+    await order();
+    await expect(page.getByRole('heading', { name: 'Oops! A system error occurred.' })).toBeVisible();
+    await order(); // The whole page is loaded again
+    await expect(page.getByRole('heading', { name: 'Successful order!' })).toBeVisible();
+    expect(sent[1]).toEqual(sent[0]);
+
+    // The customer leaves without closing the confirmation and later orders the same again.
+    await page.goto('/home');
+    expect((await readCart(page)).order_lines).toHaveLength(0);
+    await add();
+    await order();
+    await expect(page.getByRole('heading', { name: 'Successful order!' })).toBeVisible();
+    expect(sent[2].checkout_id).not.toBe(sent[0].checkout_id);
+});
 
 test('an order that takes longer than the default API timeout still succeeds', async ({ page }) => {
     await page.goto('/product/test-product');

@@ -14,8 +14,8 @@ import {
     getTexts
 } from '@/app/Lang/LangHelper';
 
-const ConfirmationModal = ({ setOpen, open, locale, failed = false, unavailable = [], tooMany = false }) => {
-    const { destroy, isPickup, remove } = useContext(CartContext);
+const ConfirmationModal = ({ setOpen, open, locale, failed = false, unavailable = [], tooMany = false, orderNumber }) => {
+    const { isPickup, remove } = useContext(CartContext);
     const texts = getTexts(locale);
     const gone = texts.unavailable;
     const Icon = failed ? ExclamationTriangleIcon : CheckIcon;
@@ -26,7 +26,6 @@ const ConfirmationModal = ({ setOpen, open, locale, failed = false, unavailable 
             setOpen(false);
             return;
         }
-        destroy();
         setOpen(false);
         window.location.href = getHomeLink(locale);
     };
@@ -51,6 +50,9 @@ const ConfirmationModal = ({ setOpen, open, locale, failed = false, unavailable 
                             <p>{gone.saved}</p>
                         </div> : <p className="mb-2 text-muted">
                             {tooMany ? texts.tooManyOrders.description : failed ? getOrderErrorDescription(locale) : isPickup ? texts.pickupConfirmation : getConfirmationDescription(locale)}
+                        </p>}
+                        {!failed && orderNumber && <p className="mb-2">
+                            {texts.orderNumber}: <strong className="whitespace-nowrap font-semibold tracking-wider">{orderNumber}</strong>
                         </p>}
                         <Button size="md" className="w-full" onClick={handleClose}>
                             {unavailable.length > 0 ? gone.button : failed ? getOrderErrorButton(locale) : getConfirmationPageButton(locale)}

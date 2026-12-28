@@ -47,6 +47,7 @@ const Checkout = ({ locale }) => {
     const [orderFailed, setOrderFailed] = useState(false);
     const [tooManyOrders, setTooManyOrders] = useState(false);
     const [unavailable, setUnavailable] = useState([]); // Cart lines whose product the shop has deleted in the meantime
+    const [orderNumber, setOrderNumber] = useState('');
     const [emailChecked, setEmailChecked] = useState(false);
     const [returningCustomer, setReturningCustomer] = useState(false);
     const formRef = useRef(null);
@@ -145,13 +146,16 @@ const Checkout = ({ locale }) => {
             setTooManyOrders(false);
             try {
                 // The API sends emails before it responds; a short timeout would report a saved order as failed
-                await AxiosInstance.post('orders/create', {
+                const { data } = await AxiosInstance.post('orders/create', {
                     ...values,
+                    checkout_id: state.getCheckoutId(),
                     subject: formRef.current.elements.subject.value,
                     delivery_method: deliveryMethod,
                     ...(isPickup && { address: '', apartment: '', city: '', postal_code: '' })
                 }, { timeout: 60000 });
+                setOrderNumber(data?.order_number ?? '');
                 setOrderFailed(false);
+                state.clear(); // Right away: the customer may close the page without closing the confirmation
                 saveCustomer(values, isPickup);
                 formik.resetForm({ values: initialFormValues });
                 formik.setErrors({});
@@ -242,7 +246,7 @@ const Checkout = ({ locale }) => {
     return (
         <>
             {/* Unmounted on close: an interrupted closing animation could leave the dialog blocking the page */}
-            {openConfirmationModal && <ConfirmationModal setOpen={setOpenConfirmationModal} open locale={locale} failed={orderFailed} unavailable={unavailable} tooMany={tooManyOrders} />}
+            {openConfirmationModal && <ConfirmationModal setOpen={setOpenConfirmationModal} open locale={locale} failed={orderFailed} unavailable={unavailable} tooMany={tooManyOrders} orderNumber={orderNumber} />}
             <main>
                 <SummaryBar locale={locale} countryName={countryName} />
                 <div className="mx-auto flex max-w-site flex-col gap-6 px-4 pb-10 pt-6 lg:gap-8 lg:px-6 lg:pb-18 lg:pt-9">
