@@ -14,6 +14,16 @@ export const contact = {
 // Checkout: picking the order up in the shop. The same address is in the emails of the backend (Order::PICKUP_ADDRESS).
 export const pickupAddress = 'Jovana Cvijića 39, Novi Sad';
 
+// What happens with the link that brought the visitor. A part of the terms, and shown in the question about it (LinkConsent.tsx).
+export const linkConsentTerms: Localized = {
+    sr: `Ako dođete preko linka iz naše objave ili reklame, možemo da vas pitamo da li smemo da ga zapamtimo. Samo ako prihvatite, u vašem pregledaču čuvamo naziv tog linka, na primer „instagram, story, novogodisnje-masne“, a kod reklame i njen broj. Tako znamo koja objava ili reklama donosi porudžbine i kada poručite kasnije. Koristimo ga najduže 30 dana od dolaska preko linka, a posle toga ga brišemo pri prvoj poseti. Naziv dodajemo zbirnim brojevima, ne čuvamo ga uz porudžbinu i ne dajemo ga nikome.
+
+Pristanak možete da povučete u svakom trenutku: u dnu strane izaberite „Promeni pristanak“, pa „Ne prihvatam“. Tada naziv linka brišemo iz pregledača, a brojevi koji su do tada sabrani ostaju. Ako ne prihvatite, u pregledaču čuvamo samo taj odgovor, godinu dana, da vas ne pitamo ponovo. Kupovina je ista i kada ne prihvatite.`,
+    en: `If you come by a link from our post or ad, we may ask you whether we can remember it. Only if you accept, we keep the name of that link in your browser, for example “instagram, story, novogodisnje-masne”, and for an ad also its number. This tells us which post or ad leads to orders, also when you order later. We use it for up to 30 days after you came by the link, and delete it on your first visit after that. We add the name to the totals, do not keep it with the order and do not give it to anyone.
+
+You can withdraw your consent at any time: at the bottom of the page choose “Change consent”, then “Do not accept”. We then delete the name of the link from the browser, and the totals counted until then stay. If you do not accept, we keep only that answer in the browser, for a year, so that we do not ask you again. Shopping is the same if you do not accept.`
+};
+
 // Pages /uslovi-koriscenja and /terms, with links in the footer and at checkout.
 // An empty line starts a new paragraph, "## " a heading, and [text](address) is a link. Based on the Serbian Consumer Protection Act
 // (Službeni glasnik RS 35/2026): the 14 days, the refund and the complaint deadlines are its minimum.
@@ -84,6 +94,8 @@ Posle porudžbine, vaš email, ime, prezime i adresa čuvaju se u pregledaču na
 Sadržaj korpe čuva se u vašem pregledaču.
 
 Da bismo znali kako se sajt koristi, brojimo posete i porudžbine, sa kog linka, sajta ili reklame dolaze, otvorene proizvode, dodavanja u korpu i greške pri poručivanju. Čuvamo samo zbirne brojeve po danu, bez kolačića i bez podataka o tome ko je posetilac.
+
+${linkConsentTerms.sr}
 
 Možete da tražite uvid u svoje podatke, njihovu ispravku ili brisanje na sladesignns@gmail.com. Imate i pravo na pritužbu Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti.
 
@@ -166,6 +178,8 @@ After an order, your email, name and address are kept in the browser on the devi
 The contents of the cart are kept in your browser.
 
 To know how the site is used, we count visits and orders, the link, site or ad they come from, opened products, additions to the cart and errors at checkout. We keep only totals per day, without cookies and without any data about who the visitor is.
+
+${linkConsentTerms.en}
 
 You can ask to see, correct or delete your data at sladesignns@gmail.com. You also have the right to complain to the Serbian Commissioner for Information of Public Importance and Personal Data Protection.
 

@@ -48,7 +48,7 @@ const Product = ({ product, locale }) => {
                     />
 
                     {/* On a small phone the buttons stay at the bottom of the screen until their place scrolls into view */}
-                    <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2.5 bg-white px-4 py-2 lg:static lg:mx-0 lg:p-0">
+                    <div className="sticky bottom-[var(--question-height,0px)] z-10 -mx-4 flex flex-col gap-2.5 bg-white px-4 py-2 lg:static lg:mx-0 lg:p-0">
                         <Button size="lg" done={added} onClick={addToCart} className="w-full">
                             {added ? texts.addedToCart : getAddToCartString(locale)}
                         </Button>

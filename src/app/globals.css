@@ -3,12 +3,15 @@
 @tailwind utilities;
 
 @layer base {
+  /* While the question about the link is open, it covers this much of the bottom of the screen. */
   html {
     color-scheme: light;
+    scroll-padding-bottom: var(--question-height, 0px);
   }
 
   body {
     @apply bg-white font-sans text-ink antialiased;
+    padding-bottom: var(--question-height, 0px);
   }
 
   :where(a, button, input, select, [tabindex]):focus-visible {

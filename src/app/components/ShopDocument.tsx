@@ -1,6 +1,7 @@
 import '@/app/globals.css';
 import type { ReactNode } from 'react';
 import Footer from '@/app/components/Footer';
+import LinkConsent from '@/app/components/LinkConsent';
 import Navigation from '@/app/components/Navigation';
 import VisitCounter from '@/app/components/VisitCounter';
 import CartProvider from '@/app/context/CartContext';
@@ -17,6 +18,7 @@ const ShopDocument = async ({ locale, children }: { locale: Locale, children: Re
         <html lang={locale === 'sr' ? 'sr-Latn' : 'en'} className={fontVariables}>
             <body>
                 <VisitCounter />
+                <LinkConsent locale={locale} />
                 <CartProvider>
                     <Navigation navigation={navigation} locale={locale} />
                     {children}

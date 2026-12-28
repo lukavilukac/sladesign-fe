@@ -2,7 +2,7 @@ import { CheckIcon } from '@heroicons/react/24/outline';
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 
 type Variant = 'primary' | 'secondary' | 'text';
-type Size = 'sm' | 'md' | 'lg';
+type Size = 'sm' | 'md' | 'lg' | 'xl';
 
 interface Look {
     variant?: Variant;
@@ -36,10 +36,11 @@ const doneLook = 'border-success bg-success-soft text-success';
 const sizes: Record<Size, string> = {
     sm: 'min-h-11 py-1.5 text-small leading-tight',
     md: 'min-h-12 py-1.5 text-base leading-tight',
-    lg: 'min-h-13 py-1.5 text-action'
+    lg: 'min-h-13 py-1.5 text-action',
+    xl: 'min-h-15 py-1.5 text-card-sm'
 };
 
-const paddings: Record<Size, string> = { sm: 'px-3', md: 'px-5', lg: 'px-4' };
+const paddings: Record<Size, string> = { sm: 'px-3', md: 'px-5', lg: 'px-4', xl: 'px-4' };
 
 const Button = ({ variant = 'primary', size = 'sm', busy = false, done = false, className = '', children, ...rest }: ButtonProps | LinkProps) => {
     const look = done ? doneLook : busy ? busyLook[variant] : variants[variant];

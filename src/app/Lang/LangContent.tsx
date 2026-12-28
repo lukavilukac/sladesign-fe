@@ -192,6 +192,16 @@ export const LangContent = {
             label: 'Podnožje',
             terms: 'Uslovi korišćenja'
         },
+        linkConsent: {
+            title: 'Smemo li da zapamtimo kako ste nas našli?',
+            text: 'Ako prihvatite, u ovom pregledaču čuvamo naziv linka preko kog ste došli i koristimo ga najduže 30 dana, da bismo znali koja objava ili reklama donosi porudžbine. Pristanak možete da povučete kad god želite, u dnu strane.',
+            more: 'Više o tome',
+            terms: ['Ko smo i koja prava imate piše u', 'uslovima korišćenja'],
+            no: 'Ne prihvatam',
+            yes: 'Prihvatam',
+            current: { yes: 'Trenutno: prihvaćeno.', no: 'Trenutno: nije prihvaćeno.' },
+            change: 'Promeni pristanak'
+        },
         aboutPage: {
             imgText1: 'Kreacija sa dušom biohemičara.',
             imgText2: 'Moda sa srcem, za život sa stilom...',
@@ -392,6 +402,16 @@ export const LangContent = {
         footer: {
             label: 'Footer',
             terms: 'Terms of use'
+        },
+        linkConsent: {
+            title: 'May we remember how you found us?',
+            text: 'If you accept, we keep the name of the link that brought you here in this browser and use it for up to 30 days, to know which post or ad leads to orders. You can withdraw your consent at any time, at the bottom of the page.',
+            more: 'More about this',
+            terms: ['Who we are and what rights you have is explained in the', 'terms of use'],
+            no: 'Do not accept',
+            yes: 'Accept',
+            current: { yes: 'Now: accepted.', no: 'Now: not accepted.' },
+            change: 'Change consent'
         },
         aboutPage: {
             imgText1: 'Creation with the soul of a biochemist.',

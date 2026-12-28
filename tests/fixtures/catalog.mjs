@@ -40,6 +40,7 @@ const listed = ({ modifier_groups: _groups, product_images: _images, ...product 
 export function apiResponse(path, locale, categoryCount = 5) {
     const { product, simpleProduct, category } = catalog(locale);
     if (path.endsWith('/missing')) return null;
+    if (path.startsWith('/api/link-tags/')) return { valid: ['test-tag', 'second-tag'].includes(path.split('/').at(-1)) };
     if (path === '/api/products/find-by-slug/test-modifiers') {
         return {
             ...product,

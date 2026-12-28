@@ -1,3 +1,4 @@
+import { ChangeConsent } from '@/app/components/LinkConsent';
 import { getAbout, getTermsLink, getTexts } from '@/app/Lang/LangHelper';
 import { contact } from '@/app/static/siteContent';
 
@@ -13,6 +14,7 @@ const Footer = ({ navigation, locale }) => {
                 <div className="flex flex-wrap justify-center gap-1">
                     <a href={locale === 'en' ? '/about' : '/o-meni'} className={item}>{getAbout(locale)}</a>
                     {termsLink && <a href={termsLink} className={item}>{texts.terms}</a>}
+                    <ChangeConsent className={item}>{getTexts(locale).linkConsent.change}</ChangeConsent>
                 </div>
                 <div className="flex flex-wrap justify-center gap-1">
                     {navigation.social.map(({ name, href, icon: Icon }) => (

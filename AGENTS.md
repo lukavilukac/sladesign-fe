@@ -81,8 +81,14 @@ other projects and do not remove volumes or stop unrelated containers.
   so tests that check it hide `navigator.webdriver`.
 - `src/app/helpers/link.ts`: the marks of the link that brought the visitor (`utm_*`, for example
   the name of an Instagram Story). They go from page to page in the address and are sent with the
-  order as `link`. Do not store them on the device: that would need the visitor's consent.
-  Navigation from code (`window.location`) must use `keepMarks`.
+  order as `link`. Navigation from code (`window.location`) must use `keepMarks`.
+- `src/app/helpers/rememberedLink.ts` and `src/app/components/LinkConsent.tsx`: the question whether
+  the shop may remember these marks (`link` in localStorage), shown only when the link has a tag from
+  the admin (`GET /api/link-tags/{name}`). Serbian law allows nothing to be stored for this before a yes,
+  and the consent can be taken back in the footer. The owner wants the yes as a large button and the no as
+  small underlined text; keep the no right below it and not smaller than the text of the question. What is
+  stored and for how long is promised in the question and in the terms (`linkConsentTerms` in
+  `siteContent.ts`): change them together.
 - `src/app/static/countries.jsx`: country and shipping data.
 
 Preserve the paired routes and update both language variants when relevant:
