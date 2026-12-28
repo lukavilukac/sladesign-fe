@@ -52,7 +52,7 @@ export const SummaryBar = ({ locale, countryName }) => {
             <div id="summary-details" hidden={!open} className="pb-4 pt-2">
                 <SummaryLines locale={locale} />
                 <div className="mb-4 mt-5 border-t border-blush-deep pt-4"><CartTotals locale={locale} countryName={countryName} /></div>
-                <Button variant="secondary" className="w-full" onClick={openCart}>{getTexts(locale).checkoutPage.editCart}</Button>
+                <Button variant="secondary" className="w-full" onClick={() => openCart('checkout')}>{getTexts(locale).checkoutPage.editCart}</Button>
             </div>
         </section>
     );
@@ -65,7 +65,7 @@ export const SummaryPanel = ({ locale, countryName }) => {
         <aside aria-labelledby="summary-heading" className="hidden w-[25rem] flex-none flex-col gap-5 bg-blush p-7 lg:flex xl:w-[31.75rem]">
             <div className="flex flex-wrap items-center justify-between gap-x-4">
                 <h2 id="summary-heading" className="font-display text-section font-medium">{getOrderSummary(locale)}</h2>
-                <Button variant="text" className="-mr-2" onClick={openCart}>{getTexts(locale).checkoutPage.editCart}</Button>
+                <Button variant="text" className="-mr-2" onClick={() => openCart('checkout')}>{getTexts(locale).checkoutPage.editCart}</Button>
             </div>
             <SummaryLines locale={locale} />
             <div className="border-t border-blush-deep pt-5"><CartTotals locale={locale} countryName={countryName} /></div>

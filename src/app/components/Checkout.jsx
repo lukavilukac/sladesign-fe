@@ -10,6 +10,7 @@ import CheckoutField, { control } from '@/app/components/CheckoutField';
 import { SummaryBar, SummaryPanel } from '@/app/components/CheckoutSummary';
 import ConfirmationModal from '@/app/components/ConfirmationModal';
 import { CartContext } from '@/app/context/CartContext';
+import { count, isNewView } from '@/app/helpers/count';
 import { formatPrice } from '@/app/helpers/formatPrice';
 import { localPhone } from '@/app/helpers/localPhone';
 import { forgetCustomer, readCustomer, saveCustomer } from '@/app/helpers/savedCustomer';
@@ -54,6 +55,10 @@ const Checkout = ({ locale }) => {
     const texts = getTexts(locale);
     const page = texts.checkoutPage;
     const { deliveryMethod, setDeliveryMethod, isPickup } = state;
+
+    useEffect(() => {
+        if (isNewView() && state.cart.order_lines.length > 0) count('begin_checkout', {});
+    }, []);
 
     useEffect(() => {
         if (emailChecked) formRef.current?.elements.phone_number.focus();
@@ -161,8 +166,13 @@ const Checkout = ({ locale }) => {
                 formik.setErrors({});
             } catch (error) {
                 const errors = error.response?.status === 422 ? error.response.data?.errors ?? {} : {};
-                setUnavailable(orderLines.filter((_, index) => errors[`order_lines.${index}.product_id`]));
-                setTooManyOrders(error.response?.status === 429);
+                const gone = orderLines.filter((_, index) => errors[`order_lines.${index}.product_id`]);
+                const status = error.response?.status;
+                setUnavailable(gone);
+                setTooManyOrders(status === 429);
+                count('checkout_error', {
+                    detail: !status ? 'network' : gone.length > 0 ? 'unavailable' : status === 429 ? 'too_many' : status < 500 ? 'invalid' : 'server'
+                });
                 setOrderFailed(true);
             } finally {
                 setOpenConfirmationModal(true);

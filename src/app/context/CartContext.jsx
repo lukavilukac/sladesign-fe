@@ -2,6 +2,7 @@
 
 import {createContext, useEffect, useRef, useState} from 'react';
 import {countries} from "@/app/static/countries";
+import { count } from '@/app/helpers/count';
 import { uuid } from '@/app/helpers/uuid';
 
 export const FREE_SHIPPING_FROM = 6000;
@@ -9,7 +10,7 @@ export const FREE_SHIPPING_FROM = 6000;
 const initState = {
     cart: null,
     isCartOpen: false,
-    openCart: () => {},
+    openCart: (_place) => {},
     closeCart: () => {},
     add: (_product) => {},
     remove: (_product) => {},
@@ -125,7 +126,10 @@ const CartProvider = ({ children }) => {
                 deliveryMethod,
                 setDeliveryMethod,
                 isPickup,
-                openCart: () => setIsCartOpen(true),
+                openCart: (place) => { // The place is missing when the shop opens the cart by itself
+                    setIsCartOpen(true);
+                    if (place) count('view_cart', { detail: place });
+                },
                 closeCart: () => setIsCartOpen(false),
                 add,
                 remove,

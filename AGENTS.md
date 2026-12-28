@@ -76,6 +76,9 @@ other projects and do not remove volumes or stop unrelated containers.
 - `src/app/context/CartContext.jsx`: cart state, persistence, totals, shipping.
 - `src/app/helpers/savedCustomer.ts`: name, email and address of the last order, kept only
   in this browser (`customer` in localStorage) to fill in the next checkout.
+- `src/app/helpers/count.ts`: anonymous daily totals (`POST /api/stats`), shown under
+  Analytics in the admin. No identifiers and no cookies. Automated browsers are not counted,
+  so tests that check it hide `navigator.webdriver`.
 - `src/app/static/countries.jsx`: country and shipping data.
 
 Preserve the paired routes and update both language variants when relevant:

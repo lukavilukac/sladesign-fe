@@ -1,12 +1,13 @@
 'use client'
 
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import Breadcrumbs from '@/app/components/Breadcrumbs';
 import Button from '@/app/components/Button';
 import Modifiers from '@/app/components/Modifiers';
 import ProductGallery from '@/app/components/ProductGallery';
 import { CartContext } from '@/app/context/CartContext';
 import { toCartProduct, withModifier } from '@/app/helpers/cartProduct';
+import { count, isNewView } from '@/app/helpers/count';
 import { formatPrice } from '@/app/helpers/formatPrice';
 import { useAdded } from '@/app/helpers/useAdded';
 import { getAddToCartString, getTexts } from '@/app/Lang/LangHelper';
@@ -18,8 +19,13 @@ const Product = ({ product, locale }) => {
     const [added, showAdded] = useAdded();
     const [canOpenCart, setCanOpenCart] = useState(false);
 
+    useEffect(() => {
+        if (isNewView()) count('view_product', { product_id: product.id });
+    }, [product.id]);
+
     const addToCart = () => {
         add(selection);
+        count('add_to_cart', { product_id: product.id, detail: 'product' });
         showAdded();
         setCanOpenCart(true);
     };
@@ -47,7 +53,7 @@ const Product = ({ product, locale }) => {
                             {added ? texts.addedToCart : getAddToCartString(locale)}
                         </Button>
                         <span role="status" className="sr-only">{added ? `${texts.addedToCart}: ${product.name}` : ''}</span>
-                        {canOpenCart && <Button variant="secondary" size="lg" onClick={openCart} className="w-full">{texts.goToCart}</Button>}
+                        {canOpenCart && <Button variant="secondary" size="lg" onClick={() => openCart('product')} className="w-full">{texts.goToCart}</Button>}
                     </div>
 
                     {product.description && (

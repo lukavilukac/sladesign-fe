@@ -2,6 +2,7 @@ import '@/app/globals.css';
 import type { ReactNode } from 'react';
 import Footer from '@/app/components/Footer';
 import Navigation from '@/app/components/Navigation';
+import VisitCounter from '@/app/components/VisitCounter';
 import CartProvider from '@/app/context/CartContext';
 import { getNavigationData } from '@/app/api/DataProvider';
 import { fontVariables } from '@/app/fonts';
@@ -15,6 +16,7 @@ const ShopDocument = async ({ locale, children }: { locale: Locale, children: Re
     return (
         <html lang={locale === 'sr' ? 'sr-Latn' : 'en'} className={fontVariables}>
             <body>
+                <VisitCounter />
                 <CartProvider>
                     <Navigation navigation={navigation} locale={locale} />
                     {children}

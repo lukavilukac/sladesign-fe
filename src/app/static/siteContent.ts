@@ -83,6 +83,8 @@ Posle porudžbine, vaš email, ime, prezime i adresa čuvaju se u pregledaču na
 
 Sadržaj korpe čuva se u vašem pregledaču.
 
+Da bismo znali kako se sajt koristi, brojimo posete, sa kog sajta ili reklame dolaze, otvorene proizvode, dodavanja u korpu i greške pri poručivanju. Čuvamo samo zbirne brojeve po danu, bez kolačića i bez podataka o tome ko je posetilac.
+
 Možete da tražite uvid u svoje podatke, njihovu ispravku ili brisanje na sladesignns@gmail.com. Imate i pravo na pritužbu Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti.
 
 ## Obrazac za odustajanje od ugovora
@@ -162,6 +164,8 @@ For an order we need your name, email and phone number, and for delivery also yo
 After an order, your email, name and address are kept in the browser on the device you ordered from, so that you do not have to enter them again next time. We do not keep the phone number in the browser. You can delete the saved details the next time you order: enter your email and click “Delete the saved details”.
 
 The contents of the cart are kept in your browser.
+
+To know how the site is used, we count visits, the site or ad they come from, opened products, additions to the cart and errors at checkout. We keep only totals per day, without cookies and without any data about who the visitor is.
 
 You can ask to see, correct or delete your data at sladesignns@gmail.com. You also have the right to complain to the Serbian Commissioner for Information of Public Importance and Personal Data Protection.
 

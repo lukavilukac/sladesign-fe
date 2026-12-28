@@ -31,7 +31,7 @@ const Navigation = ({ navigation, locale }) => {
                 <div className="flex items-center lg:gap-1">
                     <SearchComponent locale={locale} buttonClassName={item} />
                     <LangDropdown locale={locale} buttonClassName={item} />
-                    <button type="button" onClick={openCart} aria-label={`${texts.cart}: ${getItemCount()}`} className={item}>
+                    <button type="button" onClick={() => openCart('header')} aria-label={`${texts.cart}: ${getItemCount()}`} className={item}>
                         <ShoppingBagIcon className="h-5 w-5 flex-none stroke-2" aria-hidden="true" />
                         <span className="hidden lg:inline">{getTexts(locale).cart.title}</span>
                         <span className="-ml-1 inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-full bg-ink px-1.5 text-[0.8125rem] font-semibold text-white lg:ml-0">

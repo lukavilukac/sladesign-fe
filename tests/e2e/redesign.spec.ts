@@ -514,8 +514,8 @@ for (const locale of locales) {
         }
         await page.goto(terms);
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(locale === 'sr' ? 'Uslovi korišćenja' : 'Terms of use');
-        await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(12);
-        await expect(page.getByRole('main')).toContainText(locale === 'sr' ? 'u roku od 14 dana od dana kada ste primili' : 'within 14 days of the day you received');
+        await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(10);
+        await expect(page.getByRole('main')).toContainText(locale === 'sr' ? 'u roku od 14 dana od prijema proizvoda' : 'within 14 days of receiving the product');
         expect(await page.locator('body').innerText()).not.toMatch(/##|\]\(/);
         await expect(page.getByRole('main').getByRole('link', { name: /Post Express/ })).toHaveAttribute('href', /^http:\/\/www\.postexpress\.rs\/.+cenovnik/);
         await expect(page.getByRole('main').getByRole('link', { name: locale === 'sr' ? 'sajtu Pošte Srbije' : 'Serbian post office website' }))

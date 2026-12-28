@@ -6,6 +6,7 @@ import Button from '@/app/components/Button';
 import SizeDialog from '@/app/components/SizeDialog';
 import { CartContext } from '@/app/context/CartContext';
 import { toCartProduct } from '@/app/helpers/cartProduct';
+import { count } from '@/app/helpers/count';
 import { useAdded } from '@/app/helpers/useAdded';
 import { getAddToCartString, getTexts } from '@/app/Lang/LangHelper';
 
@@ -22,6 +23,7 @@ const AddToCartButton = ({ product, locale }) => {
 
     const addToCart = (cartProduct) => {
         add(cartProduct);
+        count('add_to_cart', { product_id: cartProduct.id, detail: 'card' });
         setChoosing(false);
         showAdded();
     };
