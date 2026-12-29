@@ -76,19 +76,21 @@ other projects and do not remove volumes or stop unrelated containers.
 - `src/app/context/CartContext.jsx`: cart state, persistence, totals, shipping.
 - `src/app/helpers/savedCustomer.ts`: name, email and address of the last order, kept only
   in this browser (`customer` in localStorage) to fill in the next checkout.
-- `src/app/helpers/count.ts`: anonymous daily totals (`POST /api/stats`), shown under
-  Analytics in the admin. No identifiers and no cookies. Automated browsers are not counted,
+- `src/app/helpers/count.ts`: daily totals (`POST /api/stats`), shown under
+  Analytics in the admin. No cookies, and an identifier only after consent (`visitor`). Automated browsers are not counted,
   so tests that check it hide `navigator.webdriver`.
 - `src/app/helpers/link.ts`: the marks of the link that brought the visitor (`utm_*`, for example
   the name of an Instagram Story). They go from page to page in the address and are sent with the
   order as `link`. Navigation from code (`window.location`) must use `keepMarks`.
 - `src/app/helpers/rememberedLink.ts` and `src/app/components/LinkConsent.tsx`: the question whether
-  the shop may remember these marks (`link` in localStorage), shown only when the link has a tag from
-  the admin (`GET /api/link-tags/{name}`). Serbian law allows nothing to be stored for this before a yes,
-  and the consent can be taken back in the footer. The owner wants the yes as a large button and the no as
+  the shop may follow the visits, shown only when the link has a tag from
+  the admin (`GET /api/link-tags/{name}`). Serbian law allows nothing to be stored for this before a yes.
+  After it, `link` in localStorage keeps a random ID for a year and the marks for 30 days. The ID is sent with the
+  events and the order, and the admin shows them under Visitors. The consent can be taken back in the footer: the API
+  then deletes the history (`POST /api/visitors/forget`, repeated until it succeeds). The owner wants the yes as a large button and the no as
   small underlined text; keep the no right below it and not smaller than the text of the question. What is
   stored and for how long is promised in the question and in the terms (`linkConsentTerms` in
-  `siteContent.ts`): change them together.
+  `siteContent.ts`): change them together, and ask again when more is collected.
 - `src/app/static/countries.jsx`: country and shipping data.
 
 Preserve the paired routes and update both language variants when relevant:

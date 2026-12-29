@@ -2,8 +2,8 @@ import type { Locator, Page } from '@playwright/test';
 import { addButton, chooseDelivery, expect, locales, submitForm, test, texts } from './shop';
 
 const words = {
-    sr: { title: 'Smemo li da zapamtimo kako ste nas našli?', yes: 'Prihvatam', no: 'Ne prihvatam', change: 'Promeni pristanak', accepted: 'Trenutno: prihvaćeno.', refused: 'Trenutno: nije prihvaćeno.', more: 'Više o tome', kept: 'Kupovina je ista i kada ne prihvatite.', terms: 'uslovima korišćenja', page: '/uslovi-koriscenja' },
-    en: { title: 'May we remember how you found us?', yes: 'Accept', no: 'Do not accept', change: 'Change consent', accepted: 'Now: accepted.', refused: 'Now: not accepted.', more: 'More about this', kept: 'Shopping is the same if you do not accept.', terms: 'terms of use', page: '/terms' }
+    sr: { title: 'Smemo li da pratimo vaše posete?', yes: 'Prihvatam', no: 'Ne prihvatam', change: 'Promeni pristanak', accepted: 'Trenutno: prihvaćeno.', refused: 'Trenutno: nije prihvaćeno.', more: 'Više o tome', kept: 'Kupovina je ista i kada ne prihvatite.', terms: 'uslovima korišćenja', page: '/uslovi-koriscenja' },
+    en: { title: 'May we follow your visits?', yes: 'Accept', no: 'Do not accept', change: 'Change consent', accepted: 'Now: accepted.', refused: 'Now: not accepted.', more: 'More about this', kept: 'Shopping is the same if you do not accept.', terms: 'terms of use', page: '/terms' }
 };
 const t = texts.sr;
 const DAY = 86400000;
@@ -23,6 +23,19 @@ const expectUncovered = (target: Locator) => expect.poll(() => target.evaluate(e
     const { x, y, width, height } = element.getBoundingClientRect();
     return [y + 1, y + height - 1].every(edge => element.contains(document.elementFromPoint(x + width / 2, edge)));
 })).toBe(true);
+
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+// Collects the IDs whose history the shop asks to delete.
+const watchForgotten = async (page: Page, answers: number[] = []) => {
+    const forgotten: (string | null)[] = [];
+    await page.route('**/api/visitors/forget', route => {
+        forgotten.push(route.request().postData());
+        const status = answers.shift() ?? 204;
+        return status ? route.fulfill({ status, headers: { 'Access-Control-Allow-Origin': '*' } }) : route.abort();
+    });
+    return forgotten;
+};
 
 // Collects what the shop counts. Automated browsers are not counted, so the page must not see that it is one.
 const watch = async (page: Page) => {
@@ -44,7 +57,8 @@ const order = async (page: Page) => {
     for (const [name, value] of Object.entries({ phone_number: '691112222', first_name: 'Test', last_name: 'Kupac', address: 'Ulica 1', city: 'Beograd', postal_code: '11000' })) await page.locator(`#${name}`).fill(value);
     await submitForm(page);
     await expect(page.getByText('Broj porudžbine: K7M4X')).toBeVisible();
-    return (await sent).postDataJSON().link;
+    const { link, visitor } = (await sent).postDataJSON();
+    return { link, visitor };
 };
 
 for (const locale of locales) {
@@ -125,26 +139,29 @@ test('the question and all its details fit on small screens, with both buttons v
     }
 });
 
-test('after a yes a later order without the link belongs to the tag', async ({ page }) => {
+test('after a yes the visits and a later order without the link belong to the visitor and to the tag', async ({ page }) => {
     const sent = await watch(page);
     await page.goto(withMarks('/'));
     await answer(page, 'yes');
     await expect.poll(() => sent.map(({ event, detail }) => detail ?? event)).toEqual(['visit', 'yes']);
-    const { answer: value, until, marks } = await saved(page);
+    const { answer: value, until, marks, marksUntil, visitor } = await saved(page);
     expect([value, marks]).toEqual(['yes', story]);
-    expect(Math.round((until - Date.now()) / DAY)).toBe(30);
+    expect(visitor).toMatch(ID);
+    expect([until, marksUntil].map(time => Math.round((time - Date.now()) / DAY))).toEqual([365, 30]);
+    expect(sent[0]).not.toHaveProperty('visitor'); // Before the answer
+    expect(sent[1]).toEqual({ event: 'link_consent', detail: 'yes', visitor, ...story });
     sent.length = 0;
 
     await page.goto(t.product); // Another day, directly
     await addButton(page, 'sr').click();
     await expect.poll(() => sent).toEqual([
-        { event: 'visit', referrer: '' }, // Not a new visit of the Story
-        { event: 'view_product', product_id: 9001, ...story },
-        { event: 'add_to_cart', product_id: 9001, detail: 'product', ...story }
+        { event: 'visit', referrer: '', visitor }, // Not a new visit of the Story
+        { event: 'view_product', product_id: 9001, visitor, ...story },
+        { event: 'add_to_cart', product_id: 9001, detail: 'product', visitor, ...story }
     ]);
     await expect(question(page)).toHaveCount(0);
     expect(new URL(page.url()).search).toBe('');
-    expect(await order(page)).toEqual(story);
+    expect(await order(page)).toEqual({ link: story, visitor });
 });
 
 test('a no keeps only the answer, is not asked about again and a later order has no link', async ({ page }) => {
@@ -154,19 +171,22 @@ test('a no keeps only the answer, is not asked about again and a later order has
     await expect.poll(() => sent.at(-1)).toMatchObject({ event: 'link_consent', detail: 'no' });
     const { until, ...rest } = await saved(page);
     expect(rest).toEqual({ answer: 'no' });
+    expect(sent.filter(event => 'visitor' in event)).toEqual([]);
     expect(Math.round((until - Date.now()) / DAY)).toBe(365);
 
     await page.goto(withMarks(t.product, reel));
     await addButton(page, 'sr').click();
     await expect.poll(() => sent.at(-1)).toMatchObject({ event: 'add_to_cart', ...reel }); // The same visit is known from the address
     await expect(question(page)).toHaveCount(0);
-    expect(await order(page)).toEqual({});
+    expect(await order(page)).toEqual({ link: {}, visitor: undefined });
     expect((await saved(page)).marks).toBeUndefined();
 });
 
 test('the consent is taken back and given again at the bottom of the page', async ({ page }) => {
+    const forgotten = await watchForgotten(page);
     await page.goto(withMarks('/'));
     await answer(page, 'yes');
+    const { visitor } = await saved(page);
     await page.goto(t.about);
     await change(page).click();
     await expect(question(page)).toContainText(words.sr.accepted);
@@ -174,18 +194,24 @@ test('the consent is taken back and given again at the bottom of the page', asyn
     await answer(page, 'no');
     expect(await saved(page)).toMatchObject({ answer: 'no' });
     expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('test-tag');
+    await expect.poll(() => forgotten).toEqual([visitor]);
+    await expect.poll(() => page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain(visitor);
 
     await change(page).click();
     await expect(question(page)).toContainText(words.sr.refused);
     await answer(page, 'yes');
     expect(await saved(page)).toMatchObject({ answer: 'yes' });
+    const again = (await saved(page)).visitor;
+    expect(again).toMatch(ID);
+    expect(again).not.toBe(visitor);
     expect((await saved(page)).marks).toBeUndefined(); // This page was not opened by a link with a tag
     await page.goto(withMarks('/', reel));
     await expect.poll(async () => (await saved(page)).marks).toEqual(reel);
+    expect((await saved(page)).visitor).toBe(again);
     await expect(question(page)).toHaveCount(0);
 });
 
-test('a new tag replaces the remembered one, a link without a tag does not, and after 30 days it is forgotten', async ({ page }) => {
+test('a new tag replaces the remembered one, a link without a tag does not, after 30 days it is forgotten, and after a year the visitor too', async ({ page }) => {
     const sent = await watch(page);
     await page.goto(withMarks('/'));
     await answer(page, 'yes');
@@ -198,6 +224,12 @@ test('a new tag replaces the remembered one, a link without a tag does not, and 
     expect((await saved(page)).marks).toEqual(reel);
 
     await page.clock.setFixedTime(Date.now() + 31 * DAY);
+    await page.goto(t.product);
+    await addButton(page, 'sr').click();
+    const { visitor } = await saved(page);
+    await expect.poll(() => sent.at(-1)).toEqual({ event: 'add_to_cart', product_id: 9001, detail: 'product', visitor });
+
+    await page.clock.setFixedTime(Date.now() + 366 * DAY);
     await page.goto(t.product);
     await addButton(page, 'sr').click();
     await expect.poll(() => sent.at(-1)).toEqual({ event: 'add_to_cart', product_id: 9001, detail: 'product' });
@@ -248,4 +280,40 @@ test('a consent that is taken back while the tag is being checked stays taken ba
     expect(await saved(page)).toMatchObject({ answer: 'no' });
     expect((await saved(page)).marks).toBeUndefined();
     await expect(question(page)).toHaveCount(0);
+});
+
+test('the deletion of the history is repeated until it succeeds, also after a new yes', async ({ page }) => {
+    const forgotten = await watchForgotten(page, [0, 500, 204]);
+    await page.goto(withMarks('/'));
+    await answer(page, 'yes');
+    const { visitor } = await saved(page);
+    await change(page).click();
+    await answer(page, 'no');
+    await expect.poll(() => forgotten).toEqual([visitor]);
+    await change(page).click();
+    await answer(page, 'yes');
+    const again = await saved(page);
+    expect(again).toMatchObject({ answer: 'yes', withdrawn: visitor });
+    expect(again.visitor).not.toBe(visitor);
+
+    await page.goto(t.about); // The server answers with an error
+    await expect.poll(() => forgotten).toEqual([visitor, visitor]);
+    await page.goto(t.checkout);
+    await expect.poll(() => forgotten).toEqual([visitor, visitor, visitor]);
+    await expect.poll(async () => (await saved(page)).withdrawn).toBeUndefined();
+    await page.goto(t.about);
+    await page.waitForTimeout(500);
+    expect(forgotten).toHaveLength(3);
+    expect((await saved(page)).visitor).toBe(again.visitor);
+});
+
+test('a yes on a product page is sent with that product, and a yes to the older question does not count', async ({ page }) => {
+    const sent = await watch(page);
+    await page.goto(t.about);
+    await page.evaluate(([marks, until]) => localStorage.setItem('link', JSON.stringify({ answer: 'yes', until, marks })), [story, Date.now() + DAY] as const);
+    await page.goto(withMarks(t.product));
+    await expect(question(page)).toBeVisible();
+    await answer(page, 'yes');
+    const { visitor } = await saved(page);
+    await expect.poll(() => sent.at(-1)).toEqual({ event: 'link_consent', detail: 'yes', product_id: 9001, visitor, ...story });
 });

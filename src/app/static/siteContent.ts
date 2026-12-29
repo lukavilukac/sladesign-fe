@@ -16,12 +16,16 @@ export const pickupAddress = 'Jovana Cvijića 39, Novi Sad';
 
 // What happens with the link that brought the visitor. A part of the terms, and shown in the question about it (LinkConsent.tsx).
 export const linkConsentTerms: Localized = {
-    sr: `Ako dođete preko linka iz naše objave ili reklame, možemo da vas pitamo da li smemo da ga zapamtimo. Samo ako prihvatite, u vašem pregledaču čuvamo naziv tog linka, na primer „instagram, story, novogodisnje-masne“, a kod reklame i njen broj. Tako znamo koja objava ili reklama donosi porudžbine i kada poručite kasnije. Koristimo ga najduže 30 dana od dolaska preko linka, a posle toga ga brišemo pri prvoj poseti. Naziv dodajemo zbirnim brojevima, ne čuvamo ga uz porudžbinu i ne dajemo ga nikome.
+    sr: `Ako dođete preko linka iz naše objave ili reklame, možemo da vas pitamo da li smemo da pratimo vaše posete. Samo ako prihvatite, vašem pregledaču dodeljujemo nasumičan broj, po kom ga prepoznajemo kada se vratite. Broj i naziv linka preko kog ste došli čuvamo u pregledaču. Kod nas uz taj broj beležimo kada ste i preko čega došli na sajt, koje proizvode ste otvorili i dodali u korpu, da li ste otvorili korpu i stranu za poručivanje, kao i greške pri poručivanju.
 
-Pristanak možete da povučete u svakom trenutku: u dnu strane izaberite „Promeni pristanak“, pa „Ne prihvatam“. Tada naziv linka brišemo iz pregledača, a brojevi koji su do tada sabrani ostaju. Ako ne prihvatite, u pregledaču čuvamo samo taj odgovor, godinu dana, da vas ne pitamo ponovo. Kupovina je ista i kada ne prihvatite.`,
-    en: `If you come by a link from our post or ad, we may ask you whether we can remember it. Only if you accept, we keep the name of that link in your browser, for example “instagram, story, novogodisnje-masne”, and for an ad also its number. This tells us which post or ad leads to orders, also when you order later. We use it for up to 30 days after you came by the link, and delete it on your first visit after that. We add the name to the totals, do not keep it with the order and do not give it to anyone.
+Ako poručite, istoriju poseta povezujemo sa porudžbinom, pa tada znamo da je vaša. Koristimo je samo da bismo znali koje objave i reklame donose porudžbine i gde kupci odustaju, i ne dajemo je nikome. Porudžbinu pripisujemo linku najduže 30 dana od dolaska preko njega. Broj važi godinu dana, a istoriju brišemo najkasnije godinu dana od prve zabeležene posete. Ostaju samo zbirni brojevi po mesecu i linku, bez podataka o tome ko je posetilac.
 
-You can withdraw your consent at any time: at the bottom of the page choose “Change consent”, then “Do not accept”. We then delete the name of the link from the browser, and the totals counted until then stay. If you do not accept, we keep only that answer in the browser, for a year, so that we do not ask you again. Shopping is the same if you do not accept.`
+Pristanak možete da povučete u svakom trenutku: u dnu strane izaberite „Promeni pristanak“, pa „Ne prihvatam“. Tada brišemo broj, istoriju poseta i njenu vezu sa porudžbinom, a porudžbina i zbirni brojevi ostaju. Povlačenje ne utiče na dopuštenost onoga što smo beležili dok je pristanak važio. Ako ne prihvatite, u pregledaču čuvamo samo taj odgovor, godinu dana, da vas ne pitamo ponovo. Kupovina je ista i kada ne prihvatite.`,
+    en: `If you come by a link from our post or ad, we may ask you whether we can follow your visits. Only if you accept, we give your browser a random number, by which we recognize it when you come back. The number and the name of the link that brought you are kept in the browser. With that number we record when and from where you came to the site, which products you opened and added to the cart, whether you opened the cart and the checkout, and errors at checkout.
+
+If you order, we connect the history of visits with the order, so we then know that it is yours. We use it only to know which posts and ads lead to orders and where customers give up, and do not give it to anyone. An order is attributed to a link for up to 30 days after you came by it. The number is valid for a year, and we delete the history no later than a year after the first recorded visit. Only totals by month and link stay, without any data about who the visitor is.
+
+You can withdraw your consent at any time: at the bottom of the page choose “Change consent”, then “Do not accept”. We then delete the number, the history of visits and its connection with the order, while the order and the totals stay. The withdrawal does not affect the lawfulness of what we recorded while the consent was valid. If you do not accept, we keep only that answer in the browser, for a year, so that we do not ask you again. Shopping is the same if you do not accept.`
 };
 
 // Pages /uslovi-koriscenja and /terms, with links in the footer and at checkout.
@@ -93,7 +97,7 @@ Posle porudžbine, vaš email, ime, prezime i adresa čuvaju se u pregledaču na
 
 Sadržaj korpe čuva se u vašem pregledaču.
 
-Da bismo znali kako se sajt koristi, brojimo posete i porudžbine, sa kog linka, sajta ili reklame dolaze, otvorene proizvode, dodavanja u korpu i greške pri poručivanju. Čuvamo samo zbirne brojeve po danu, bez kolačića i bez podataka o tome ko je posetilac.
+Da bismo znali kako se sajt koristi, brojimo posete i porudžbine, sa kog linka, sajta ili reklame dolaze, otvorene proizvode, dodavanja u korpu i greške pri poručivanju. Za sve posetioce čuvamo samo zbirne brojeve po danu, bez kolačića i bez podataka o tome ko je posetilac.
 
 ${linkConsentTerms.sr}
 
@@ -177,7 +181,7 @@ After an order, your email, name and address are kept in the browser on the devi
 
 The contents of the cart are kept in your browser.
 
-To know how the site is used, we count visits and orders, the link, site or ad they come from, opened products, additions to the cart and errors at checkout. We keep only totals per day, without cookies and without any data about who the visitor is.
+To know how the site is used, we count visits and orders, the link, site or ad they come from, opened products, additions to the cart and errors at checkout. For all visitors we keep only totals per day, without cookies and without any data about who the visitor is.
 
 ${linkConsentTerms.en}
 

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import Button from '@/app/components/Button';
-import { count } from '@/app/helpers/count';
-import { answer, ask, checkLink, isAsking, savedAnswer, subscribe, type Answer } from '@/app/helpers/rememberedLink';
+import { countAnswer } from '@/app/helpers/count';
+import { answer, ask, checkLink, finishWithdrawal, isAsking, savedAnswer, subscribe, type Answer } from '@/app/helpers/rememberedLink';
 import { Locale } from '@/app/interfaces/locale';
 import { getCheckoutPageLink, getTermsLink, getTexts } from '@/app/Lang/LangHelper';
 import { linkConsentTerms } from '@/app/static/siteContent';
@@ -15,7 +15,7 @@ export const ChangeConsent = ({ className, children }: { className: string, chil
     return answered && <button type="button" onClick={ask} className={className}>{children}</button>;
 };
 
-// The question whether the shop may remember the link that brought the visitor. The shop works the same without an answer.
+// The question whether the shop may follow the visits of a visitor who came by a link with a tag. The shop works the same without an answer.
 const LinkConsent = ({ locale }: { locale: Locale }) => {
     const asking = useSyncExternalStore(subscribe, isAsking, () => false);
     const box = useRef<HTMLElement>(null);
@@ -23,6 +23,7 @@ const LinkConsent = ({ locale }: { locale: Locale }) => {
     const answered = asking && savedAnswer();
 
     useEffect(() => {
+        void finishWithdrawal();
         // Not at checkout, where nothing should disturb: that order belongs to the link of this visit anyway.
         if (window.location.pathname !== `/${getCheckoutPageLink(locale)}`) checkLink();
     }, [locale]);
@@ -47,7 +48,7 @@ const LinkConsent = ({ locale }: { locale: Locale }) => {
 
     const choose = (value: Answer) => {
         answer(value);
-        count('link_consent', { detail: value });
+        countAnswer(value);
     };
 
     return (

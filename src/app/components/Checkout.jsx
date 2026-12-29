@@ -10,7 +10,7 @@ import CheckoutField, { control } from '@/app/components/CheckoutField';
 import { SummaryBar, SummaryPanel } from '@/app/components/CheckoutSummary';
 import ConfirmationModal from '@/app/components/ConfirmationModal';
 import { CartContext } from '@/app/context/CartContext';
-import { count, countedLink, isNewView } from '@/app/helpers/count';
+import { count, countedOrder, isNewView } from '@/app/helpers/count';
 import { formatPrice } from '@/app/helpers/formatPrice';
 import { localPhone } from '@/app/helpers/localPhone';
 import { forgetCustomer, readCustomer, saveCustomer } from '@/app/helpers/savedCustomer';
@@ -154,7 +154,7 @@ const Checkout = ({ locale }) => {
                 const { data } = await AxiosInstance.post('orders/create', {
                     ...values,
                     checkout_id: state.getCheckoutId(),
-                    link: countedLink(),
+                    ...countedOrder(),
                     subject: formRef.current.elements.subject.value,
                     delivery_method: deliveryMethod,
                     ...(isPickup && { address: '', apartment: '', city: '', postal_code: '' })

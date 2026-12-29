@@ -193,8 +193,8 @@ export const LangContent = {
             terms: 'Uslovi korišćenja'
         },
         linkConsent: {
-            title: 'Smemo li da zapamtimo kako ste nas našli?',
-            text: 'Ako prihvatite, u ovom pregledaču čuvamo naziv linka preko kog ste došli i koristimo ga najduže 30 dana, da bismo znali koja objava ili reklama donosi porudžbine. Pristanak možete da povučete kad god želite, u dnu strane.',
+            title: 'Smemo li da pratimo vaše posete?',
+            text: 'Ako prihvatite, beležimo preko kog linka ste došli i šta gledate, dodajete u korpu i poručujete, i to povezujemo sa vašom porudžbinom. Tako znamo koje objave i reklame donose kupce. Pristanak možete da povučete kad god želite, u dnu strane.',
             more: 'Više o tome',
             terms: ['Ko smo i koja prava imate piše u', 'uslovima korišćenja'],
             no: 'Ne prihvatam',
@@ -404,8 +404,8 @@ export const LangContent = {
             terms: 'Terms of use'
         },
         linkConsent: {
-            title: 'May we remember how you found us?',
-            text: 'If you accept, we keep the name of the link that brought you here in this browser and use it for up to 30 days, to know which post or ad leads to orders. You can withdraw your consent at any time, at the bottom of the page.',
+            title: 'May we follow your visits?',
+            text: 'If you accept, we record which link brought you here and what you view, add to the cart and order, and connect it with your order. This tells us which posts and ads bring customers. You can withdraw your consent at any time, at the bottom of the page.',
             more: 'More about this',
             terms: ['Who we are and what rights you have is explained in the', 'terms of use'],
             no: 'Do not accept',
